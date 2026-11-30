@@ -29,7 +29,7 @@
   --fg:#E8F1FB; --muted:#94AAC8; --dim:#5F7799;
   --emerald:#1BC690; --emerald-2:#11966C; --emerald-3:#0B6E50;
   --cyan:#3FD9F2; --cyan-soft:rgba(63,217,242,.12);
-  --ok:#1BC690; --warn:#F4B64A; --bad:#F06C6C;
+  --ok:#1BC690; --warn:#F4B64A; --bad:#F06C6C; --ok2:#3FD9F2; --low:#F58B4C;
   --display:"Bai Jamjuree","IBM Plex Sans Thai","Leelawadee UI","Thonburi",sans-serif;
   --body:"IBM Plex Sans Thai","Leelawadee UI","Thonburi",system-ui,sans-serif;
   --r:14px;
@@ -125,6 +125,8 @@ main{padding-block:24px 64px}
 .tile-hl .tile-ring{opacity:1;filter:drop-shadow(0 0 6px var(--cyan))}
 .b-top{fill:#4BE3B4}.b-l{fill:#18A97B}.b-r{fill:#0F7C5B}
 .b-warn .b-top{fill:#FFD27E}.b-warn .b-l{fill:#D99A2B}.b-warn .b-r{fill:#A9741B}
+.b-ok2 .b-top{fill:#8BEBFA}.b-ok2 .b-l{fill:#2BB6CF}.b-ok2 .b-r{fill:#1A8AA0}
+.b-low .b-top{fill:#FFB27F}.b-low .b-l{fill:#D9692B}.b-low .b-r{fill:#A64E1E}
 .b-bad .b-top{fill:#FF9A9A}.b-bad .b-l{fill:#D95454}.b-bad .b-r{fill:#A63B3B}
 .win{stroke:rgba(255,255,255,.35);stroke-width:1.4}
 .holo{fill:rgba(63,217,242,.07);stroke:var(--cyan);stroke-width:1.3;stroke-dasharray:4 3}
@@ -249,8 +251,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .axis .scale{position:relative;height:14px}
 .axis .scale span{position:absolute;transform:translateX(-50%)}
 @media (max-width:560px){.dumb-row,.axis{grid-template-columns:minmax(0,96px) minmax(0,1fr) 48px;gap:8px}}
-.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-bad{color:var(--bad)}
-.bg-ok{background:var(--ok)}.bg-warn{background:var(--warn)}.bg-bad{background:var(--bad)}
+.c-ok2{color:var(--ok2)}.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-low{color:var(--low)}.c-bad{color:var(--bad)}
+.bg-ok2{background:var(--ok2)}.bg-ok{background:var(--ok)}.bg-warn{background:var(--warn)}.bg-low{background:var(--low)}.bg-bad{background:var(--bad)}
 .prio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media (max-width:760px){.prio{grid-template-columns:minmax(0,1fr)}}
 .prio-card{border:1px solid var(--line);border-radius:var(--r);padding:14px;background:var(--surface);border-top:3px solid var(--line)}
@@ -484,7 +486,7 @@ const DIMS=[
   ideal:'หากคุณคือเจ้าของบริษัท “สวัสดิการที่ช่วยแบ่งเบาค่าใช้จ่ายของพนักงาน” ควรมีความสำคัญเพียงใด?',
   scen:'มีประกันสุขภาพกลุ่มและกองทุนสำรองเลี้ยงชีพ แต่วงเงินค่ารักษาต่ำ และไม่มีสวัสดิการด้านค่าเดินทางหรือที่พัก',
   starters:['สำรวจความต้องการสวัสดิการของพนักงาน','สวัสดิการแบบเลือกได้ตามช่วงชีวิต','ทบทวนวงเงินประกันสุขภาพ'],
-  items:[['ฉันรู้สึกว่าสิทธิประโยชน์ด้านการประกันสุขภาพที่บริษัทจัดให้มีความเหมาะสม',0],['สวัสดิการที่บริษัทจัดให้ช่วยแบ่งเบาภาระค่าใช้จ่ายของฉันได้เป็นอย่างดี',0]]},
+  items:[['ฉันรู้สึกว่าสิทธิประโยชน์ด้านสวัสดิการที่บริษัทจัดให้มีความเหมาะสม',0],['สวัสดิการที่บริษัทจัดให้ช่วยแบ่งเบาภาระค่าใช้จ่ายของฉันได้เป็นอย่างดี',0]]},
  {th:'เงินเดือน',en:'Salary Fairness and Adequacy',place:'เสาแห่งค่าตอบแทน',
   def:'ระดับความรู้สึกพึงพอใจของพนักงานที่มีต่อเงินเดือนประจำที่ได้รับจากบริษัท โดยพิจารณาจากความเหมาะสมของจำนวนเงินเมื่อเทียบกับหน้าที่ ความรับผิดชอบ ปริมาณงาน ความรู้ความสามารถ ประสบการณ์ และผลการปฏิบัติงาน รวมถึงการรับรู้ถึงความเป็นธรรมเมื่อเปรียบเทียบกับพนักงานที่ทำงานในลักษณะใกล้เคียงกัน และความเหมาะสมของหลักเกณฑ์ในการพิจารณาปรับขึ้นเงินเดือน',
   ideal:'หากคุณคือเจ้าของบริษัท “เงินเดือนที่เหมาะสมและเป็นธรรม” ควรมีความสำคัญเพียงใด?',
@@ -531,22 +533,27 @@ const fmtUnitTyping=c=>[c.slice(0,3),c.slice(3,5),c.slice(5,8),c.slice(8,10)].fi
 let UNIT_API=null,UNITS=UNITS_EMBED.slice(),UNIT_Q=0;
 try{const u=JSON.parse(localStorage.getItem('ic-units-local')||'null');if(Array.isArray(u)&&u.length)UNITS=u;}catch(e){}
 function localSearch(prefix){const L=(UNITS||[]).filter(u=>u.c.startsWith(prefix));return{total:L.length,units:L.slice(0,8).map(u=>[u.c,u.n])};}
-const UNIT_HINT='ดูรหัสได้จากหัวหน้างานหรือฝ่ายบุคคล เช่น 701-10-033-00';
+const UNIT_HINT='พิมพ์รหัส เช่น 701-10-033-00 หรือพิมพ์ชื่อหน่วยงานเพื่อค้นหา';
+let UNIT_TXT='';const isNameQ=v=>/[^\d\s\-]/.test(String(v||''));
+function nameSearch(q){const ks=String(q).toLowerCase().split(/\s+/).filter(Boolean);if(!ks.length)return{total:0,units:[]};
+  const L=(UNITS||[]).map(u=>{const n=String(u.n||'').toLowerCase(),d=String(UNIT_DIVS[u.c.slice(0,3)]||'').toLowerCase();if(!ks.every(k=>n.includes(k)||d.includes(k)))return null;return{u,s:(n.startsWith(ks[0])?0:2)+(ks.every(k=>n.includes(k))?0:1)};}).filter(Boolean).sort((a,b)=>a.s-b.s||a.u.c.localeCompare(b.u.c));
+  return{total:L.length,units:L.slice(0,10).map(x=>[x.u.c,x.u.n])};}
 function unitOutHTML(){const p=S.profile,c=unitDigits(p.unitCode);
   if(p.unitOk===false)return['bad','ไม่พบรหัสนี้ ตรวจสอบอีกครั้ง'];
   if(c.length===10&&p.unitName)return['ok','พบ: '+p.unitName];
   if(c.length===10&&p.unitOk)return['ok','รหัส '+fmtUnit(c)];
+  if(!c.length&&UNIT_TXT.trim())return['','เลือกหน่วยงานจากรายการที่ขึ้นมา'];
   return['',c.length?`พิมพ์อีก ${10-c.length} หลัก`:UNIT_HINT];}
 function paintUnit(){const o=document.getElementById('unitOut');if(!o)return;const [k,t]=unitOutHTML();o.textContent=t;o.className='unit-out'+(k?' '+k:'');}
 let SUG_T=null,SUG_Q=0;
 function clearSug(){clearTimeout(SUG_T);SUG_Q++;const el=document.getElementById('unitSug');if(el){el.innerHTML='';el.hidden=true;}}
-function suggestUnits(prefix){clearTimeout(SUG_T);const loc=UNITS&&UNITS.length;if((!loc&&!(UNIT_API&&UNIT_API.search))||prefix.length<3){clearSug();return;}
-  SUG_T=setTimeout(async()=>{const q=++SUG_Q;let r;try{r=loc?localSearch(prefix):await UNIT_API.search(prefix);}catch(e){return;}
+function suggestUnits(prefix,byName){clearTimeout(SUG_T);const loc=UNITS&&UNITS.length;if(byName&&!loc){clearSug();return;}if((!loc&&!(UNIT_API&&UNIT_API.search))||prefix.trim().length<(byName?1:3)){clearSug();return;}
+  SUG_T=setTimeout(async()=>{const q=++SUG_Q;let r;try{r=byName?nameSearch(prefix):loc?localSearch(prefix):await UNIT_API.search(prefix);}catch(e){return;}
     if(q!==SUG_Q)return;const el=document.getElementById('unitSug');if(!el)return;const L=(r&&r.units)||[];
-    if(!L.length){el.innerHTML='<p class="sug-note">ไม่พบหน่วยงานที่ขึ้นต้นด้วย '+esc(fmtUnitTyping(prefix))+'</p>';el.hidden=false;return;}
+    if(!L.length){el.innerHTML='<p class="sug-note">'+(byName?'ไม่พบหน่วยงานที่มีคำว่า “'+esc(prefix.trim())+'” ลองใช้คำอื่น':'ไม่พบหน่วยงานที่ขึ้นต้นด้วย '+esc(fmtUnitTyping(prefix)))+'</p>';el.hidden=false;return;}
     el.innerHTML=L.map(u=>`<button type="button" class="sug-item" data-action="pickUnit" data-c="${esc(u[0])}" data-n="${esc(u[1])}"><span class="tnum">${esc(fmtUnit(u[0]))}</span><span>${esc(u[1])}</span></button>`).join('')
-      +(r.total>L.length?`<p class="sug-note">พบ ${r.total} หน่วยงาน แสดง ${L.length} รายการแรก พิมพ์ต่อเพื่อกรองให้แคบลง</p>`:'');el.hidden=false;},loc?0:220);}
-function pickUnit(c,n){const p=S.profile;UNIT_Q++;p.unitCode=unitDigits(c);p.unitName=String(n||'').slice(0,120);p.unitOk=true;
+      +(r.total>L.length?`<p class="sug-note">พบ ${r.total} หน่วยงาน แสดง ${L.length} รายการแรก พิมพ์ต่อเพื่อกรองให้แคบลง</p>`:'');el.hidden=false;},loc?(byName?120:0):220);}
+function pickUnit(c,n){const p=S.profile;UNIT_Q++;UNIT_TXT='';p.unitCode=unitDigits(c);p.unitName=String(n||'').slice(0,120);p.unitOk=true;
   const i=document.getElementById('pf_unit');if(i)i.value=fmtUnitTyping(p.unitCode);clearSug();paintUnit();save();
   const g=document.getElementById('pfg_unitCode');if(g)g.classList.remove('need');}
 async function checkUnit(){const p=S.profile,c=unitDigits(p.unitCode);p.unitName='';p.unitOk=null;
@@ -651,15 +658,15 @@ function genOfAge(a){if(a==null)return '';const by=THIS_YEAR-a;return by>=2013?'
 function ageBucket(a){if(a==null)return '';return a<18?AGES[0]:a<25?AGES[1]:a<35?AGES[2]:a<45?AGES[3]:a<55?AGES[4]:AGES[5];}
 function effDept(p){p=p||S.profile;return p.dept===OTHER?String(p.deptOther||'').trim().slice(0,60):(p.dept||'');}
 const PF=[ // key, label, options, kind
- ['gender','เพศ',GENDERS,'chip'],['ageYears','อายุ (ปี)',null,'age'],['marital','สถานภาพ',MARITAL,'chip'],['family','จำนวนสมาชิกในครอบครัว (รวมตัวคุณ)',FAMILY,'chip'],['edu','วุฒิการศึกษาสูงสุด',EDU,'select'],
- ['unitCode','รหัสหน่วยงาน 10 หลัก',null,'unit'],['position','ตำแหน่ง',POSITIONS,'chip'],['bossLevel','ระดับหัวหน้าของคุณคือ',BOSS,'chip'],['tenure','อายุงานในองค์กรนี้',TENURE,'chip'],
- ['distance','ระยะทางจากที่พักถึงที่ทำงาน',DIST,'chip'],['commute','วิธีการเดินทางหลัก',COMMUTE,'select'],['hospital','รับการรักษาในโรงพยาบาลครั้งล่าสุด',HOSP,'select']];
+ ['gender','เพศ',GENDERS,'chip'],['ageYears','อายุ (ปี)',null,'age'],['marital','สถานภาพ',MARITAL,'chip'],['edu','วุฒิการศึกษาสูงสุด',EDU,'select'],
+ ['unitCode','หน่วยงาน (พิมพ์รหัส 10 หลัก หรือชื่อหน่วยงาน)',null,'unit'],['position','ตำแหน่ง',POSITIONS,'chip'],['bossLevel','ระดับหัวหน้าของคุณคือ',BOSS,'chip'],['tenure','อายุงานในองค์กรนี้',TENURE,'chip'],
+ ['distance','ระยะทางจากที่พักถึงที่ทำงาน',DIST,'chip'],['commute','วิธีการเดินทางหลัก',COMMUTE,'select']];
 function pfFilled(k){const p=S.profile;if(k==='ageYears')return ageNum()!=null;if(k==='org')return !!effOrg();if(k==='dept')return !!effDept();if(k==='position')return POSITIONS.includes(p.position);if(k==='unitCode')return unitDigits(p.unitCode).length===10&&p.unitOk!==false;if(k==='bossLevel')return BOSS.includes(p.bossLevel);return !!p[k];}
 function profileOK(){return PF.every(f=>pfFilled(f[0]));}
 function pfField(f){const [k,l,opts,kind]=f,p=S.profile;let body='';
   if(kind==='chip')body=`<div class="opts">${opts.map(o=>`<button class="opt" data-action="setF" data-k="${k}" data-v="${esc(o)}" aria-pressed="${p[k]===o}">${o}</button>`).join('')}</div>`;
   else if(kind==='select')body=`<select id="pf_${k}" class="field pf-select"><option value="">เลือก${l.replace(/\s*\(.*\)/,'')}</option>${opts.map(o=>`<option${p[k]===o?' selected':''}>${o}</option>`).join('')}</select>`;
-  else if(kind==='unit'){const [uk,ut]=unitOutHTML();body=`<div class="age-row"><input id="pf_unit" class="field tnum" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="000-00-000-00" value="${esc(fmtUnitTyping(unitDigits(p.unitCode)))}" style="max-width:220px" aria-describedby="unitOut"><span id="unitOut" class="unit-out${uk?' '+uk:''}" aria-live="polite">${esc(ut)}</span></div><div id="unitSug" class="unit-sug" hidden></div>`;}
+  else if(kind==='unit'){const [uk,ut]=unitOutHTML();body=`<div class="age-row"><input id="pf_unit" class="field" autocomplete="off" maxlength="80" placeholder="000-00-000-00 หรือชื่อหน่วยงาน" value="${esc(unitDigits(p.unitCode)?fmtUnitTyping(unitDigits(p.unitCode)):UNIT_TXT)}" style="max-width:320px" aria-describedby="unitOut"><span id="unitOut" class="unit-out${uk?' '+uk:''}" aria-live="polite">${esc(ut)}</span></div><div id="unitSug" class="unit-sug" hidden></div>`;}
   else if(kind==='age'){const a=ageNum(),g=genOfAge(a);body=`<div class="age-row"><input id="pf_age" class="field" type="number" inputmode="numeric" min="15" max="80" placeholder="เช่น 28" value="${esc(p.ageYears||'')}" style="max-width:140px"><span id="genOut" class="gen-chip${g?'':' empty'}">${g?`${g} · ${GEN_RANGE[g]}`:'กรอกอายุ 15–80 ปี ระบบจะแบ่งเจเนอเรชันให้'}</span></div>`;}
   else if(kind==='text')body=`<input id="pf_position" class="field" maxlength="60" placeholder="พิมพ์ตำแหน่ง เช่น เจ้าหน้าที่บัญชี" value="${esc(p.position||'')}">`;
   else if(kind==='org')body=`<div class="opts">${ORGS.map(o=>`<button class="opt org-opt" data-action="setOrg" data-v="${o}" aria-pressed="${p.org===o}">${o}</button>`).join('')}<button class="opt org-opt" data-action="setOrg" data-v="${OTHER}" aria-pressed="${p.org===OTHER}">อื่น ๆ</button></div>${p.org===OTHER?`<input id="orgName" class="field" maxlength="80" placeholder="พิมพ์ชื่อบริษัทหรือองค์กร" value="${esc(p.orgName||'')}" style="margin-top:8px">`:''}`;
@@ -668,14 +675,14 @@ function pfField(f){const [k,l,opts,kind]=f,p=S.profile;let body='';
 function avatarScr(){const p=S.profile,sec=(t,keys)=>`<section class="pf-sec"><h3>${t}</h3>${PF.filter(f=>keys.includes(f[0])).map(pfField).join('')}</section>`;
   return `<main class="wrap screen"><div class="ch-head"><span class="eyebrow">ก่อนเริ่ม</span><h2>ข้อมูลผู้เล่น</h2></div>
   <div class="panel stack profile-panel">
-   ${sec('ข้อมูลส่วนตัว',['gender','ageYears','marital','family','edu'])}
+   ${sec('ข้อมูลส่วนตัว',['gender','ageYears','marital','edu'])}
    ${sec('การทำงาน',['unitCode','position','bossLevel','tenure'])}
-   ${sec('การเดินทางและสุขภาพ',['distance','commute','hospital'])}
+   ${sec('การเดินทาง',['distance','commute'])}
    <p id="avErr" class="err" hidden></p>
    <div class="row" style="justify-content:space-between"><button class="btn ghost" data-action="home">ย้อนกลับ</button><button class="btn primary" data-action="enterCity">เริ่มภารกิจ</button></div>
   </div></main>`;}
 function keepProfile(){const g=id=>document.getElementById(id),p=S.profile;
-  if(g('orgName'))p.orgName=g('orgName').value;if(g('deptOther'))p.deptOther=g('deptOther').value;if(g('pf_age'))p.ageYears=g('pf_age').value;if(g('pf_unit'))p.unitCode=unitDigits(g('pf_unit').value);}
+  if(g('orgName'))p.orgName=g('orgName').value;if(g('deptOther'))p.deptOther=g('deptOther').value;if(g('pf_age'))p.ageYears=g('pf_age').value;if(g('pf_unit')&&!isNameQ(g('pf_unit').value))p.unitCode=unitDigits(g('pf_unit').value);}
 function profileEnter(){keepProfile();const miss=PF.filter(f=>!pfFilled(f[0]));
   document.querySelectorAll('.pf.need').forEach(x=>x.classList.remove('need'));
   if(miss.length){const er=document.getElementById('avErr');er.textContent='ยังไม่ได้กรอก: '+miss.map(f=>f[1].replace(/\s*\(.*\)/,'')).join(' · ');er.hidden=false;
@@ -684,7 +691,8 @@ function profileEnter(){keepProfile();const miss=PF.filter(f=>!pfFilled(f[0]));
   S.profile.age=ageBucket(ageNum());S.screen='ch2';render();toast('ยินดีต้อนรับสู่ Ideal Company');window.scrollTo(0,0);}
 document.addEventListener('input',e=>{const t=e.target,p=S.profile;
   if(t.id==='pf_age'){p.ageYears=t.value;const g=genOfAge(ageNum()),o=document.getElementById('genOut');if(o){o.textContent=g?`${g} · ${GEN_RANGE[g]}`:'กรอกอายุ 15–80 ปี ระบบจะแบ่งเจเนอเรชันให้';o.classList.toggle('empty',!g);}save();}
-  else if(t.id==='pf_unit'){const d=unitDigits(t.value),fv=fmtUnitTyping(d);if(t.value!==fv)t.value=fv;if(d!==unitDigits(p.unitCode)||p.unitOk==null){p.unitCode=d;checkUnit();}}
+  else if(t.id==='pf_unit'&&isNameQ(t.value)){UNIT_TXT=t.value;UNIT_Q++;p.unitCode='';p.unitName='';p.unitOk=null;paintUnit();save();suggestUnits(t.value,true);}
+  else if(t.id==='pf_unit'){UNIT_TXT='';const d=unitDigits(t.value),fv=fmtUnitTyping(d);if(t.value!==fv)t.value=fv;if(d!==unitDigits(p.unitCode)||p.unitOk==null){p.unitCode=d;checkUnit();}}
   else if(t.id==='pf_position'){p.position=t.value;save();}else if(t.id==='deptOther'){p.deptOther=t.value;save();}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.id||!t.id.startsWith('pf_')||t.tagName!=='SELECT')return;keepProfile();
   const k=t.id.slice(3);S.profile[k]=t.value;save();const grp=document.getElementById('pfg_'+k);if(grp)grp.classList.remove('need');
@@ -696,9 +704,26 @@ const DEMOG_KEYS=['gender','ageYears','generation','marital','family','edu','pos
 const DEMOG_LABEL={gender:'เพศ',ageYears:'อายุ (ปี)',generation:'เจเนอเรชัน',marital:'สถานภาพ',family:'จำนวนสมาชิกในครอบครัว',edu:'วุฒิการศึกษา',dept:'แผนก',position:'ตำแหน่ง',tenure:'อายุงาน',distance:'ระยะทางถึงที่ทำงาน',commute:'วิธีการเดินทาง',hospital:'รักษาในโรงพยาบาลครั้งล่าสุด',unitCode:'รหัสหน่วยงาน',unitName:'ชื่อหน่วยงาน (จากรหัส)',bossLevel:'ระดับหัวหน้า'};
 const FILTERS=[['fOrg','org','บริษัท'],['fGen','generation','เจเนอเรชัน'],['fGender','gender','เพศ'],['fDept','dept','แผนก'],['fTenure','tenure','อายุงาน'],['fStatus','status','สถานะ'],['fMode','mode','บริษัทที่ประเมิน']];
 function deptKeys(R){return [...DEPTS,...[...new Set(R.map(r=>r.dept).filter(d=>d&&!DEPTS.includes(d)))].sort()];}
+const NOUNIT='__none';
+function unitMatch(r,div,unit){const c=unitDigits(r.unitCode);if(unit===NOUNIT)return c.length!==10;if(unit&&c!==unit)return false;if(div&&c.slice(0,3)!==div)return false;return true;}
+function unitNameOf(c,rows){const u=(UNITS||[]).find(x=>x.c===c);if(u)return u.n;const r=(rows||[]).find(x=>unitDigits(x.unitCode)===c&&x.unitName);return r?r.unitName:'';}
+function emptyMsg(){const u=STATS.f.unit;if(u&&u!==NOUNIT){const x=(UNITS||[]).find(z=>z.c===u);return `หน่วยงาน ${fmtUnit(u)} ${x?x.n:''} ยังไม่มีผู้ตอบ${x&&x.h?` (0 จาก ${x.h} คน)`:''}`;}return 'ไม่มีผู้ตอบที่ตรงกับตัวกรองนี้';}
+function unitSelects(rows,div,unit,idDiv,idUnit){const cnt={},dv={};let none=0;
+  rows.forEach(r=>{const c=unitDigits(r.unitCode);if(c.length!==10){none++;return;}cnt[c]=(cnt[c]||0)+1;dv[c.slice(0,3)]=(dv[c.slice(0,3)]||0)+1;});
+  const hc={};(UNITS||[]).forEach(u=>{hc[u.c]=u.h;if(!dv[u.c.slice(0,3)])dv[u.c.slice(0,3)]=0;});
+  const op=o=>`<option value="${esc(o[0])}"${o[0]===(o[2]||'')?' selected':''}>${esc(o[1])}</option>`;
+  const sel=(id,label,body)=>`<label for="${id}">${label}<select id="${id}" class="field" style="max-width:320px">${body}</select></label>`;
+  const opts=(L,val)=>L.map(o=>op([o[0],o[1],val])).join('');
+  const divs=Object.keys(dv).sort().map(k=>[k,`${k} ${UNIT_DIVS[k]||''} (ตอบ ${dv[k]} คน)`]);
+  const all=[...new Set([...(UNITS||[]).map(u=>u.c),...Object.keys(cnt)])].filter(c=>!div||c.slice(0,3)===div).sort();
+  const lab=c=>`${fmtUnit(c)} ${unitNameOf(c,rows)} (${cnt[c]||0}${hc[c]?'/'+hc[c]:''} คน)`;
+  const done=all.filter(c=>cnt[c]).map(c=>[c,lab(c)]),todo=all.filter(c=>!cnt[c]).map(c=>[c,lab(c)]);
+  const v=unit||'';
+  const ub=opts([['','ทุกหน่วยงาน']],v)+(done.length?`<optgroup label="ตอบแล้ว (${done.length} หน่วยงาน)">${opts(done,v)}</optgroup>`:'')+(todo.length?`<optgroup label="ยังไม่มีผู้ตอบ (${todo.length} หน่วยงาน)">${opts(todo,v)}</optgroup>`:'')+(none?opts([[NOUNIT,`ไม่ได้กรอกรหัส (${none} คน)`]],v):'');
+  return sel(idDiv,'ฝ่าย',opts([['','ทุกฝ่าย'],...divs],div||''))+sel(idUnit,'หน่วยงาน',ub);}
 function filterBar(all){const f=STATS.f,sel=(id,label,val,opts)=>`<label for="${id}">${label}<select id="${id}" class="field">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===val?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
-  return sel('fOrg','บริษัท',f.org,[['','ทุกบริษัท'],...ORGS.map(a=>[a,a]),[OTHER,'บริษัทอื่น ๆ']])+sel('fGen','เจเนอเรชัน',f.generation,[['','ทุกเจเนอเรชัน'],...GENS.map(a=>[a,a])])+sel('fGender','เพศ',f.gender,[['','ทุกเพศ'],...GENDERS.map(a=>[a,a])])
-   +sel('fPos','ตำแหน่ง',f.position||'',[['','ทุกตำแหน่ง'],...POSITIONS.map(a=>[a,a])])+sel('fBoss','ระดับหัวหน้า',f.bossLevel||'',[['','ทุกระดับ'],...BOSS.map(a=>[a,a])])+sel('fTenure','อายุงาน',f.tenure,[['','ทุกอายุงาน'],...TENURE.map(a=>[a,a])])+sel('fMode','บริษัทที่ประเมิน',f.mode,[['','ทั้งหมด'],['real','บริษัทจริง'],['sim','บริษัทจำลอง']]);}
+  return unitSelects(all||[],f.div,f.unit,'fDiv','fUnit')+sel('fGen','เจเนอเรชัน',f.generation,[['','ทุกเจเนอเรชัน'],...GENS.map(a=>[a,a])])+sel('fGender','เพศ',f.gender,[['','ทุกเพศ'],...GENDERS.map(a=>[a,a])])
+   +sel('fPos','ตำแหน่ง',f.position||'',[['','ทุกตำแหน่ง'],...POSITIONS.map(a=>[a,a])])+sel('fBoss','ระดับหัวหน้า',f.bossLevel||'',[['','ทุกระดับ'],...BOSS.map(a=>[a,a])])+sel('fTenure','อายุงาน',f.tenure,[['','ทุกอายุงาน'],...TENURE.map(a=>[a,a])]);}
 function groupSets(R,reals){const g=(fn,keys)=>groups(R,reals,fn,keys);
   return [['บริษัท',g(r=>r.org,orgKeys(R))],['เจเนอเรชัน',g(r=>r.generation,GENS)],['เพศ',g(r=>r.gender,GENDERS)],['ตำแหน่ง',g(r=>r.position,POSITIONS)],['ระดับหัวหน้า',g(r=>r.bossLevel,BOSS)],['อายุงาน',g(r=>r.tenure,TENURE)],['วุฒิการศึกษา',g(r=>r.edu,EDU)],['สถานภาพ',g(r=>r.marital,MARITAL)],['ระยะทางถึงที่ทำงาน',g(r=>r.distance,DIST)],['บริษัทที่ประเมิน',g(r=>r.sim?'บริษัทจำลอง':'บริษัทจริง',['บริษัทจริง','บริษัทจำลอง'])]];}
 
@@ -724,7 +749,11 @@ const distDone=d=>answered(d)===DIMS[d].items.length;
 const allReal=()=>DIMS.every((_,d)=>distDone(d));
 function realMean(d){if(!distDone(d))return null;return avg(S.answers[d].map((v,i)=>DIMS[d].items[i][1]?6-v:v));}
 function priority(d){const r=realMean(d);return r==null?-9:5-r;}
-function satLevel(m){if(m<=2.33)return{k:'bad',t:'ไม่พึงพอใจ'};if(m<=3.66)return{k:'warn',t:'พึงพอใจปานกลาง'};return{k:'ok',t:'พึงพอใจ'};}
+/* 5 levels, equal interval (5-1)/5 = 0.80; g = group used for summaries */
+const LV5=[[4.21,'ok2','พึงพอใจมาก','ok'],[3.41,'ok','พึงพอใจ','ok'],[2.61,'warn','พึงพอใจปานกลาง','warn'],[1.81,'low','ไม่พึงพอใจ','bad'],[0,'bad','ไม่พึงพอใจมาก','bad']];
+const LV_RANGE={ok2:'4.21–5.00',ok:'3.41–4.20',warn:'2.61–3.40',low:'1.81–2.60',bad:'1.00–1.80'};
+function satLevel(m){const v=Math.round((+m||0)*100)/100;const L=LV5.find(x=>v>=x[0])||LV5[4];return{k:L[1],t:L[2],g:L[3]};}
+function lvLegend(sw){return LV5.map(x=>sw?`<span><i class="sw bg-${x[1]}"></i>${x[2]}</span>`:`<span class="c-${x[1]}">${x[2]} (${LV_RANGE[x[1]]})</span>`).join('');}
 function rateIdea(t){t=(t||'').trim();if(t.length<8)return 0;let s=1;if(t.length>=40)s++;if(t.length>=90)s++;
   if(/ควร|จัด|เพิ่ม|ลด|ปรับ|สร้าง|อบรม|ประชุม|ระบบ|กำหนด|เปิด|ให้มี|แผน|ทำ/.test(t))s++;
   if(/\d|ทุก|ครั้ง|สัปดาห์|เดือน|ไตรมาส|ปีละ|วัดผล|ประเมิน|ติดตาม|ตัวชี้วัด|เป้าหมาย|%/.test(t))s++;return s;}
@@ -737,8 +766,8 @@ const BADGES=[
  {id:'gap',n:'นักสแกนตึก',d:'เปิดดูผลสแกนความพึงพอใจ',ok:()=>S.sawGap},
  {id:'idea',n:'นักปฏิรูปองค์กร',d:'เขียนข้อเสนอแนะ',ok:()=>!!String(S.extra||'').trim()},
  {id:'done',n:'ผู้สร้าง Worktopia',d:'ทำภารกิจครบทั้ง 3 บท',ok:()=>S.finished}];
-function persona(){const ds=DIMS.map((_,d)=>d),rv=ds.map(d=>realMean(d)),rm=avg(rv),lo=rv.filter(v=>v<=2.33).length;
-  if(rm>=3.67&&lo===0)return{t:'ผู้พบบ้านที่ใช่',d:'คุณพึงพอใจกับที่ทำงานเกือบทุกด้าน จุดแข็งเหล่านี้ควรรักษาไว้'};
+function persona(){const ds=DIMS.map((_,d)=>d),rv=ds.map(d=>realMean(d)),rm=avg(rv),lo=rv.filter(v=>satLevel(v).g==='bad').length;
+  if(satLevel(rm).g==='ok'&&lo===0)return{t:'ผู้พบบ้านที่ใช่',d:'คุณพึงพอใจกับที่ทำงานเกือบทุกด้าน จุดแข็งเหล่านี้ควรรักษาไว้'};
   if(rm<2.5)return{t:'ผู้กล้าเปลี่ยนแปลง',d:'สภาพการทำงานจริงยังห่างไกลจากที่ควรเป็นหลายด้าน เสียงของคุณมีน้ำหนักต่อการพัฒนาองค์กร'};
   if(lo>=3)return{t:'นักสะท้อนปัญหา',d:'คุณเห็นชัดว่ามีบางด้านที่ต้องแก้ไขเร่งด่วน ข้อมูลนี้ช่วยให้องค์กรรู้ว่าควรเริ่มที่ไหน'};
   return{t:'นักปรับสมดุล',d:'บางด้านดีอยู่แล้ว บางด้านยังต้องพัฒนา คุณมองเห็นทั้งสองฝั่งอย่างเป็นธรรม'};}
@@ -932,8 +961,8 @@ function siteTab(){return `<div class="panel stack"><h3 style="font-size:18px">�
    <tr><td>ใบรับรองภารกิจ</td><td>ดูบุคลิกภาพผลลัพธ์และเหรียญ</td><td>ส่งผลอัตโนมัติ 1 รายการต่อบัญชี (ผลล่าสุดแทนที่)</td><td>สถานะการส่งผล</td></tr></tbody></table></div>
   <h3 style="font-size:18px">ระบบรางวัล</h3><ul class="list-plain"><li>XP: คำตอบบทที่ 1 10/ข้อ · สร้างชั้นครบด้าน +30 · ดาวไอเดีย 30/ดาว · เปิดบทที่ 2 +50 · จบภารกิจ +100 · ทุก 200 XP ขึ้น 1 เลเวล</li>
    <li>เหรียญ: ${BADGES.map(b=>`${b.n} (${b.d})`).join(' · ')}</li>
-   <li>บุคลิกภาพผลลัพธ์: ผู้พบบ้านที่ใช่ (เฉลี่ย ≥ 3.67 และไม่มีด้านต่ำกว่า 2.34) · ผู้กล้าเปลี่ยนแปลง (เฉลี่ย &lt; 2.50) · นักสะท้อนปัญหา (ไม่พึงพอใจ 3 ด้านขึ้นไป) · นักปรับสมดุล (กรณีอื่น)</li>
-   <li>สีชั้นฝั่งผู้เล่น: เขียว ≥ 3.67 · เหลือง 2.34–3.66 · แดง ≤ 2.33</li></ul>
+   <li>บุคลิกภาพผลลัพธ์: ผู้พบบ้านที่ใช่ (เฉลี่ย ≥ 3.41 และไม่มีด้านต่ำกว่า 2.61) · ผู้กล้าเปลี่ยนแปลง (เฉลี่ย &lt; 2.50) · นักสะท้อนปัญหา (ไม่พึงพอใจหรือไม่พึงพอใจมาก 3 ด้านขึ้นไป) · นักปรับสมดุล (กรณีอื่น)</li>
+   <li>สีชั้นฝั่งผู้เล่น: ฟ้า 4.21–5.00 · เขียว 3.41–4.20 · เหลือง 2.61–3.40 · ส้ม 1.81–2.60 · แดง 1.00–1.80</li></ul>
   <h3 style="font-size:18px">ข้อมูลที่เก็บต่อผู้เล่น 1 คน</h3>
   <div class="tbl-wrap"><table class="dtable"><thead><tr><th>ฟิลด์</th><th>ความหมาย</th></tr></thead><tbody>
    ${[['at','เวลาที่ส่งผล'],['age','ช่วงอายุ'],['org','บริษัทหรือองค์กรที่เลือก'],...DEMOG_KEYS.map(k=>[k,DEMOG_LABEL[k]+(k==='generation'?' (คำนวณจากอายุ)':'')]),['status','สถานะ'],['sim','true = ประเมินบริษัทจำลอง'],['items','คะแนนดิบ 30 ข้อ เรียงตามรหัสข้อ 1–30 (ก่อนกลับคะแนน)'],['ideas','ไอเดีย: ด้าน ข้อความ ดาว'],['extra','ข้อเสนอแนะอื่น'],['persona','บุคลิกภาพผลลัพธ์ที่ผู้เล่นเห็น'],['xp','คะแนนสะสม']].map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>
@@ -964,12 +993,12 @@ function dl(k){const all=STATS.rows.filter(usableRow),stamp=new Date().toISOStri
   if(k==='json')return saveFile(`ideal-company-raw-${stamp}.json`,JSON.stringify(STATS.rows.filter(validRow).map(r=>Object.assign({},r,{quality:isStraight(r)?'spoiled':'ok'})).map(({id,...r},n)=>Object.assign({respondent:'R'+String(n+1).padStart(3,'0')},r)),null,2),'application/json');
   return saveFile('ideal-company-question-key.csv',keyCsv(),'text/csv;charset=utf-8');}
 
-function playerLevel(m){if(m>=3.67)return{k:'ok',t:'พึงพอใจ'};if(m>2.33)return{k:'warn',t:'ปานกลาง'};return{k:'bad',t:'ไม่พึงพอใจ'};}
-function ch3Scr(){const ds=DIMS.map((_,d)=>d),top=topDims(),strong=ds.filter(d=>realMean(d)>=3.67).sort((a,b)=>realMean(b)-realMean(a));
+function playerLevel(m){return satLevel(m);}
+function ch3Scr(){const ds=DIMS.map((_,d)=>d),top=topDims(),strong=ds.filter(d=>satLevel(realMean(d)).g==='ok').sort((a,b)=>realMean(b)-realMean(a));
   const tint=ds.map(d=>{const k=playerLevel(realMean(d)).k;return k==='ok'?'':k});
-  const nBad=ds.filter(d=>playerLevel(realMean(d)).k!=='ok').length;
+  const nBad=ds.filter(d=>playerLevel(realMean(d)).g!=='ok').length;
   return `<main class="wrap screen"><div class="ch-head"><span class="eyebrow">Chapter 2 · Satisfaction Scanner</span><h2>ตึกของเราแข็งแรงแค่ไหน</h2><p>สแกนตึกเสร็จแล้ว ตึก 1 ตึกมี 15 ชั้น ชั้นละ 1 ด้าน ชั้นยิ่งกว้างยิ่งพึงพอใจ สีของแต่ละชั้นบอกระดับความพึงพอใจของคุณ</p></div>
-  <div class="two"><div class="panel map">${mapSVG({real:ds.map(realMean),tint})}${legend('<span><i class="sw bg-ok"></i>พึงพอใจ</span><span><i class="sw bg-warn"></i>ปานกลาง</span><span><i class="sw bg-bad"></i>ไม่พึงพอใจ</span>')}</div>
+  <div class="two"><div class="panel map">${mapSVG({real:ds.map(realMean),tint})}${legend(lvLegend(true))}</div>
    <div class="panel stack"><div class="mascot-line">${mascotSVG()}<div class="bubble">${nBad===0?'คุณพึงพอใจกับที่ทำงานแทบทุกชั้นเลย':nBad>=6?`มี ${nBad} ชั้นที่ยังต้องเสริมความแข็งแรง ภารกิจบทที่ 3 สำคัญมาก`:`มี ${nBad} ชั้นที่ยังต้องเสริมความแข็งแรง มาช่วยกันออกแบบทางแก้ในบทที่ 3`}</div></div>
     <h3 style="font-size:17px">ชั้นที่ควรพัฒนาก่อน</h3>
     <div class="dist-list">${top.map((d,n)=>{const L=playerLevel(realMean(d));return `<div class="dist-item" style="cursor:default">${icoBadge(d)}<span style="min-width:0"><span class="nm" style="display:block">${DIMS[d].place}</span><span class="sub">${DIMS[d].th}</span></span><span class="status" style="color:var(--${L.k});border-color:var(--${L.k})">${L.t}</span></div>`}).join('')}</div>
@@ -1038,7 +1067,7 @@ function sampleRows(){const rnd=prng(42),out=[],base=[2.7,2.5,3.4,2.8,2.6,3.0,3.
     const items=[];
     DIMS.forEach((D,d)=>D.items.forEach(it=>{const v=clamp(Math.round(base[d]+shift+(rnd()-.5)*2));items.push(it[1]?6-v:v)}));
     const r={id:'sample'+n,at:new Date(Date.now()-n*25200e3).toISOString(),age,status,sim,items,ideas:[],extra:'',org:n%6===5?'บริษัทตัวอย่าง':ORGS[0]};
-    {const pk=a=>a[Math.floor(rnd()*a.length)],ay=20+Math.floor(rnd()*38);Object.assign(r,{ageYears:ay,generation:genOfAge(ay),age:ageBucket(ay),gender:pk(GENDERS.slice(0,3)),marital:pk(MARITAL),family:pk(FAMILY),edu:pk(EDU),dept:'',position:pk(POSITIONS),unitCode:pk(['7011003300','7011003400','4011003700','4011005100']),bossLevel:pk(BOSS),tenure:pk(TENURE),distance:pk(DIST),commute:pk(COMMUTE),hospital:pk(HOSP)});}
+    {const pk=a=>a[Math.floor(rnd()*a.length)],ay=20+Math.floor(rnd()*38);Object.assign(r,{ageYears:ay,generation:genOfAge(ay),age:ageBucket(ay),gender:pk(GENDERS.slice(0,3)),marital:pk(MARITAL),edu:pk(EDU),dept:'',position:pk(POSITIONS),unitCode:pk(['7011003300','7011003400','4011003700','4011005100']),bossLevel:pk(BOSS),tenure:pk(TENURE),distance:pk(DIST),commute:pk(COMMUTE)});}
     if(rnd()<.55){const re=rowReal(r);let d=0;re.forEach((v,k)=>{if(v<re[d])d=k});r.ideas=[{d,text:DIMS[d].starters[Math.floor(rnd()*3)]+' และติดตามผลทุกไตรมาส',stars:1+Math.floor(rnd()*5)}];}
     if(n===7||n===22)r.items=r.items.map(()=>n===7?5:1);
     out.push(r);}return out;}
@@ -1046,14 +1075,14 @@ function agg(R){const reals=R.map(rowReal);
   const dims=DIMS.map((_,d)=>{const rv=reals.map(x=>x[d]),rm=avg(rv);return{d,rm,rsd:sd(rv),p:5-rm};});
   const items=DIMS.flatMap((D,d)=>D.items.map((it,i)=>{const m=avg(R.map(r=>r.items[IX(d,i)]));return{d,i,text:it[0],rev:it[1],raw:m,scored:it[1]?6-m:m};}));
   const sat=avg(reals.map(x=>avg(x)));
-  return{n:R.length,dims,items,reals,sat,pctOk:Math.round(dims.filter(x=>x.rm>=3.67).length/dims.length*100),nLow:dims.filter(x=>x.rm<=2.33).length};}
+  return{n:R.length,dims,items,reals,sat,pctOk:Math.round(dims.filter(x=>satLevel(x.rm).g==='ok').length/dims.length*100),nLow:dims.filter(x=>satLevel(x.rm).g==='bad').length};}
 function groups(R,reals,fn,keys){return keys.map(k=>{const idx=R.map((_,i)=>i).filter(i=>fn(R[i])===k);return{k,n:idx.length,sat:idx.length?avg(idx.map(i=>avg(reals[i]))):0};}).filter(x=>x.n);}
 function hbars(list){return list.map(g=>{const L=satLevel(g.sat);return `<div class="hbar"><span>${esc(g.k)}</span><span class="tr"><i class="bg-${L.k}" style="width:${(g.sat-1)/4*100}%"></i></span><span class="vl">${f1(g.sat)} · ${g.n} คน</span></div>`}).join('');}
 function ensureSub(){if(STATS.unsub||!DB)return;
   try{STATS.unsub=DB.collection('responses').limit(1000).onSnapshot(s=>{STATS.rows=s.docs.filter(d=>d.exists).map(d=>legacyRow(Object.assign({},d.data(),{id:d.id})));STATS.loaded=true;STATS.err=null;if(S.screen==='stats')render();},
     e=>{STATS.err=(e&&e.code)||'error';STATS.unsub=null;if(S.screen==='stats')render();});}catch(e){STATS.err='error';}}
 function filteredRows(){const all=(STATS.sample?sampleRows():STATS.rows).filter(usableRow),f=STATS.f;
-  return{all,R:all.filter(r=>orgMatch(r,f.org)&&(!f.age||r.age===f.age)&&(!f.generation||r.generation===f.generation)&&(!f.gender||r.gender===f.gender)&&(!f.position||r.position===f.position)&&(!f.bossLevel||r.bossLevel===f.bossLevel)&&(!f.tenure||r.tenure===f.tenure)&&(!f.status||r.status===f.status)&&(!f.mode||(f.mode==='sim')===!!r.sim)).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))};}
+  return{all,R:all.filter(r=>orgMatch(r,f.org)&&unitMatch(r,f.div,f.unit)&&(!f.age||r.age===f.age)&&(!f.generation||r.generation===f.generation)&&(!f.gender||r.gender===f.gender)&&(!f.position||r.position===f.position)&&(!f.bossLevel||r.bossLevel===f.bossLevel)&&(!f.tenure||r.tenure===f.tenure)&&(!f.status||r.status===f.status)&&(!f.mode||(f.mode==='sim')===!!r.sim)).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))};}
 function spoiledHTML(){const S2=spoiledRows();if(!S2.length)return '';
   return `<details class="panel spoiled-box"><summary><b class="c-bad">ผลการตอบที่เสีย ${S2.length} รายการ</b> <span class="muted">ตอบตัวเลขเดียวกันทุกข้อ (เช่น 1 ทั้งหมด หรือ 5 ทั้งหมด) ตัดออกจากสถิติ บทความ และไฟล์ CSV แล้ว · กดเพื่อดูรายการ</span></summary>
    <div class="tbl-wrap" style="margin-top:10px"><table class="dtable"><thead><tr><th>เวลาที่ส่ง</th><th>บริษัท</th><th>ตำแหน่ง</th><th>คำตอบ</th></tr></thead><tbody>
@@ -1073,7 +1102,7 @@ function statsTab(){
   else if(!STATS.sample&&!DB)body=`<div class="panel empty">ยังไม่ได้เชื่อมต่อระบบเก็บผล ติดตั้ง Apps Script ตาม README แล้วใส่ URL ใน SITE_CONFIG ของไฟล์ index.html</div>`;
   else if(!STATS.sample&&!STATS.loaded)body=`<div class="panel empty">กำลังโหลดผลการสำรวจ…</div>`;
   else if(!all.length)body=`<div class="panel empty stack"><h3 style="font-size:19px">ยังไม่มีผู้เล่นส่งผล</h3><p class="muted">เมื่อผู้เล่นจบบทที่ 3 ผลจะขึ้นที่นี่ทันที ถ้ายังไม่ได้เชื่อมต่อ Google Sheets ให้นำรหัสผลลัพธ์ที่ผู้เล่นส่งมาวางในแท็บ จัดการข้อมูล</p><div><button class="btn cyan" data-action="toggleSample">ดูตัวอย่างด้วยข้อมูลจำลอง</button></div></div>`;
-  else if(!R.length)body=`<div class="panel empty">ไม่มีผู้ตอบที่ตรงกับตัวกรองนี้</div>`;
+  else if(!R.length)body=`<div class="panel empty">${esc(emptyMsg())}</div>`;
   else{const A=agg(R),sat=satLevel(A.sat),order=[...A.dims].sort((a,b)=>b.p-a.p),pct=v=>(v-1)/4*100;
     const dumb=order.map(x=>{const L=satLevel(x.rm);return `<div class="dumb-row"><div class="lb">${DIMS[x.d].th}<small>${DIMS[x.d].en}</small></div>
       <div class="track">${[0,25,50,75,100].map(p=>`<span class="grid" style="left:${p}%"></span>`).join('')}<span class="seg bg-${L.k}" style="left:0%;width:${pct(x.rm)}%;opacity:.55"></span><span class="dot bg-${L.k}" style="left:${pct(x.rm)}%" title="ค่าเฉลี่ย ${f1(x.rm)}"></span></div>
@@ -1083,11 +1112,11 @@ function statsTab(){
     const extras=R.filter(r=>typeof r.extra==='string'&&r.extra.trim()).map(r=>r.extra.trim());
     body=`<div class="kpis"><div class="kpi"><div class="k">ผู้ตอบ</div><div class="v tnum">${A.n}<small> คน</small></div><div class="s muted">จากทั้งหมด ${all.length} คน</div></div>
       <div class="kpi"><div class="k">ความพึงพอใจเฉลี่ย</div><div class="v tnum">${f1(A.sat)}<small> / 5</small></div><div class="s c-${sat.k}">${sat.t}</div></div>
-      <div class="kpi"><div class="k">ด้านที่พึงพอใจ</div><div class="v tnum">${A.pctOk}<small>%</small></div><div class="s muted">ของ 15 ด้าน (ค่าเฉลี่ย ≥ 3.67)</div></div>
-      <div class="kpi"><div class="k">ด้านที่ไม่พึงพอใจ</div><div class="v tnum c-${A.nLow?'bad':'ok'}">${A.nLow}<small> ด้าน</small></div><div class="s muted">ค่าเฉลี่ย ≤ 2.33</div></div></div>
+      <div class="kpi"><div class="k">ด้านที่พึงพอใจ</div><div class="v tnum">${A.pctOk}<small>%</small></div><div class="s muted">ของ 15 ด้าน (ค่าเฉลี่ย ≥ 3.41)</div></div>
+      <div class="kpi"><div class="k">ด้านที่ไม่พึงพอใจ</div><div class="v tnum c-${A.nLow?'bad':'ok'}">${A.nLow}<small> ด้าน</small></div><div class="s muted">ค่าเฉลี่ย ≤ 2.60</div></div></div>
      <div class="two"><div class="panel"><h3 style="font-size:18px;margin-bottom:8px">ความพึงพอใจรายด้าน เรียงจากต่ำไปสูง</h3>
        <div class="axis"><span></span><div class="scale">${[1,2,3,4,5].map(v=>`<span style="left:${pct(v)}%">${v}</span>`).join('')}</div><span style="text-align:right">ค่าเฉลี่ย</span></div><div class="dumb">${dumb}</div>
-       <div class="legend"><span class="c-ok">พึงพอใจ (3.67–5.00)</span><span class="c-warn">ปานกลาง (2.34–3.66)</span><span class="c-bad">ไม่พึงพอใจ (1.00–2.33)</span></div></div>
+       <div class="legend">${lvLegend(false)}</div></div>
       <div class="panel stack"><h3 style="font-size:18px">ความพึงพอใจตามกลุ่ม</h3>${groupSets(R,A.reals).filter(x=>x[1].length).map(x=>`<div><div class="opt-label" style="margin-bottom:4px">${x[0]}</div>${hbars(x[1])}</div>`).join('')}<p class="muted" style="font-size:12px">ความยาวแถบ = ความพึงพอใจเฉลี่ย (1–5) สีตามเกณฑ์แปลผล</p></div></div>
      <div class="panel" style="margin-top:20px"><h3 style="font-size:18px;margin-bottom:10px">สรุปรายด้าน</h3><div class="tbl-wrap"><table class="dtable"><thead><tr><th>อันดับที่ควรพัฒนา</th><th>ด้าน</th><th class="n">ค่าเฉลี่ย</th><th class="n">SD</th><th>แปลผลความพึงพอใจ</th></tr></thead><tbody>
       ${order.map((x,n)=>`<tr><td class="n">${n+1}</td><td>${DIMS[x.d].th}</td><td class="n c-${satLevel(x.rm).k}">${f1(x.rm)}</td><td class="n">${f1(x.rsd)}</td><td class="c-${satLevel(x.rm).k}">${satLevel(x.rm).t}</td></tr>`).join('')}</tbody></table></div></div>
@@ -1100,7 +1129,7 @@ function statsTab(){
       ${A.items.map((it,k)=>`<tr><td class="n">${k+1}</td><td style="white-space:nowrap">${DIMS[it.d].th}</td><td style="min-width:240px">${it.text}</td><td>${it.rev?'<span class="rev">ลบ (R)</span>':'บวก'}</td><td class="n">${f1(it.raw)}</td><td class="n c-${satLevel(it.scored).k}">${f1(it.scored)}</td></tr>`).join('')}</tbody></table></div></div>`;}
   return `${head}<div style="margin-top:20px">${body}</div>${criteriaHTML()}`;}
 function criteriaHTML(){return `<div class="panel howread" style="margin-top:20px"><h3 style="font-size:16px;color:var(--fg)">เกณฑ์การแปลผล</h3>
-   <div class="tbl-wrap"><table><tr><th>ค่าเฉลี่ยความพึงพอใจ (1–5)</th><th>การแปลผล</th></tr><tr><td class="tnum">3.67–5.00</td><td>พึงพอใจ</td></tr><tr><td class="tnum">2.34–3.66</td><td>พึงพอใจปานกลาง</td></tr><tr><td class="tnum">1.00–2.33</td><td>ไม่พึงพอใจ</td></tr></table></div>
+   <div class="tbl-wrap"><table><tr><th>ค่าเฉลี่ยความพึงพอใจ (1–5)</th><th>การแปลผล</th></tr>${LV5.map(x=>`<tr><td class="tnum">${LV_RANGE[x[1]]}</td><td class="c-${x[1]}">${x[2]}</td></tr>`).join('')}</table></div>
    <p style="margin-top:8px">ข้อเชิงลบ (R) กลับคะแนนเป็น 6 − คะแนนดิบ ก่อนคำนวณค่าเฉลี่ย ลำดับที่ควรพัฒนาเรียงจากค่าเฉลี่ยต่ำไปสูง ผลการตอบที่ตอบเลขเดียวกันทุกข้อถือเป็นผลที่เสียและไม่นำมาคำนวณ ดาวของไอเดีย (1–5): 1 ดาวเมื่อยาว 8 ตัวอักษรขึ้นไป +1 เมื่อยาว 40 ตัวอักษรขึ้นไป +1 เมื่อยาว 90 ตัวอักษรขึ้นไป +1 เมื่อมีคำบอกการกระทำ +1 เมื่อมีตัวเลข ความถี่ หรือวิธีวัดผล</p></div>`;}
 function csvText(R){const q=v=>{const s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
   const h=['respondent','submitted_at','organization',...DEMOG_KEYS,'age_range','status','company',...DIMS.map((_,d)=>'sat_'+(d+1)),...Array.from({length:NT},(_,i)=>'item_raw_'+(i+1)),'ideas','extra'];
@@ -1220,9 +1249,9 @@ const IOP=[
  {theory:'ความยุติธรรมเชิงกระบวนการ และสัญญาทางใจ (Psychological Contract)',why:'การจ่ายเงินเดือนถูกต้องและตรงเวลาเป็นพันธะพื้นฐานระหว่างองค์กรกับพนักงาน เมื่อผิดพลาดแล้วต้องตามหลายครั้ง พนักงานจะรู้สึกว่าสัญญาถูกละเมิด ความไว้วางใจลดลง แม้จำนวนเงินจะไม่มาก',
   acts:['ตั้งช่องทางแจ้งปัญหาเงินเดือนพร้อมเลขติดตามเรื่อง และผู้รับผิดชอบที่ชัดเจน','กำหนดระยะเวลาแก้ไขข้อผิดพลาด และจ่ายเงินตกเบิกได้ก่อนรอบถัดไป','ตรวจสอบความถูกต้องก่อนจ่ายทุกรอบ และทำสลิปเงินเดือนที่อ่านเข้าใจง่าย']}
 ];
-function filterLabel(){const f=STATS.f,a=[];['generation','gender','position','bossLevel','tenure'].forEach(k=>{if(f[k])a.push(f[k]);});if(f.org)a.push(f.org===OTHER?'บริษัทอื่น ๆ':f.org);if(f.age)a.push('อายุ '+f.age);if(f.status)a.push(f.status);if(f.mode)a.push(f.mode==='sim'?'ประเมินบริษัทจำลอง':'ประเมินบริษัทจริง');return a.length?a.join(' · '):'ผู้ตอบทั้งหมด';}
+function filterLabel(){const f=STATS.f,a=[];if(f.unit)a.push(f.unit===NOUNIT?'ไม่ได้กรอกรหัสหน่วยงาน':`หน่วยงาน ${fmtUnit(f.unit)} ${unitNameOf(f.unit,STATS.rows)}`);else if(f.div)a.push(`ฝ่าย ${f.div} ${UNIT_DIVS[f.div]||''}`);['generation','gender','position','bossLevel','tenure'].forEach(k=>{if(f[k])a.push(f[k]);});if(f.org)a.push(f.org===OTHER?'บริษัทอื่น ๆ':f.org);if(f.age)a.push('อายุ '+f.age);if(f.status)a.push(f.status);if(f.mode)a.push(f.mode==='sim'?'ประเมินบริษัทจำลอง':'ประเมินบริษัทจริง');return a.length?a.join(' · '):'ผู้ตอบทั้งหมด';}
 function buildArticle(R){const A=agg(R),n=A.n,sat=satLevel(A.sat),order=[...A.dims].sort((a,b)=>b.p-a.p);
-  const urgent=order.filter(x=>satLevel(x.rm).k==='bad'),improve=order.filter(x=>satLevel(x.rm).k==='warn'),good=[...A.dims].filter(x=>satLevel(x.rm).k==='ok').sort((a,b)=>b.rm-a.rm);
+  const urgent=order.filter(x=>satLevel(x.rm).g==='bad'),improve=order.filter(x=>satLevel(x.rm).g==='warn'),good=[...A.dims].filter(x=>satLevel(x.rm).g==='ok').sort((a,b)=>b.rm-a.rm);
   const loReal=[...A.dims].sort((a,b)=>a.rm-b.rm).slice(0,3),hiReal=[...A.dims].sort((a,b)=>b.rm-a.rm).slice(0,3);
   const nm=x=>DIMS[x.d].th,lst=a=>a.map(nm).join(' ');
   const by=(fn,keys)=>groups(R,A.reals,fn,keys);
@@ -1236,15 +1265,15 @@ function buildArticle(R){const A=agg(R),n=A.n,sat=satLevel(A.sat),order=[...A.di
   B.push({h:'บทคัดย่อ',p:[`การสำรวจความพึงพอใจในงานผ่านเกม Ideal Company มีผู้ตอบ ${n} คน (${filterLabel()}) โดยวัดการรับรู้สภาพการทำงานจริง 15 ด้าน ซึ่งประยุกต์จากกรอบ Job Satisfaction Survey (JSS) ของ Spector ให้เข้ากับบริบทของบริษัท ผลพบว่าความพึงพอใจเฉลี่ยอยู่ที่ ${f1(A.sat)} จาก 5 อยู่ในระดับ${sat.t} มีด้านที่อยู่ในระดับพึงพอใจ ${A.pctOk}% ของทั้งหมด ด้านที่ควรพัฒนาเป็นลำดับแรกคือ ${order.slice(0,3).map(nm).join(' ')}`]});
   const nSp=spoiledRows().length;
   B.push({h:'1. ที่มาและวิธีการ',p:['ความพึงพอใจในงาน (job satisfaction) เป็นทัศนคติของพนักงานที่มีต่องานและองค์ประกอบต่าง ๆ ของงาน งานวิจัยด้านจิตวิทยาอุตสาหกรรมและองค์การพบว่าเกี่ยวข้องกับความผูกพันต่อองค์การ พฤติกรรมการเป็นสมาชิกที่ดี และความตั้งใจลาออก การสำรวจนี้แยกความพึงพอใจออกเป็นรายด้าน เพื่อให้องค์กรรู้ว่าควรพัฒนาเรื่องใดก่อน',
-    'ผู้ตอบประเมินข้อความเกี่ยวกับบริษัทจริง 30 ข้อ (ด้านละ 2 ข้อ) ด้วยมาตร 1–5 ข้อเชิงลบกลับคะแนนเป็น 6 − คะแนนดิบ แล้วเฉลี่ยเป็นคะแนนรายด้าน แปลผล 3.67–5.00 พึงพอใจ 2.34–3.66 ปานกลาง 1.00–2.33 ไม่พึงพอใจ และจัดลำดับที่ควรพัฒนาจากค่าเฉลี่ยต่ำไปสูง']});
+    'ผู้ตอบประเมินข้อความเกี่ยวกับบริษัทจริง 30 ข้อ (ด้านละ 2 ข้อ) ด้วยมาตร 1–5 ข้อเชิงลบกลับคะแนนเป็น 6 − คะแนนดิบ แล้วเฉลี่ยเป็นคะแนนรายด้าน แปลผล 5 ระดับ ช่วงละ 0.80 ได้แก่ 4.21–5.00 พึงพอใจมาก 3.41–4.20 พึงพอใจ 2.61–3.40 พึงพอใจปานกลาง 1.81–2.60 ไม่พึงพอใจ 1.00–1.80 ไม่พึงพอใจมาก และจัดลำดับที่ควรพัฒนาจากค่าเฉลี่ยต่ำไปสูง']});
   B.push({h:'2. ผลการสำรวจภาพรวม',p:[`ความพึงพอใจเฉลี่ยทุกด้านเท่ากับ ${f1(A.sat)} (${sat.t}) ด้านที่ได้คะแนนสูงสุดคือ ${hiReal.map(x=>`${nm(x)} (${f1(x.rm)})`).join(' ')} และต่ำสุดคือ ${loReal.map(x=>`${nm(x)} (${f1(x.rm)})`).join(' ')}`,
-    urgent.length?`มี ${urgent.length} ด้านที่อยู่ในระดับไม่พึงพอใจ (ไม่เกิน 2.33) ซึ่งควรพัฒนาเร่งด่วน ได้แก่ ${lst(urgent)}`:`ไม่มีด้านใดอยู่ในระดับไม่พึงพอใจ`,
-    improve.length?`ด้านที่พึงพอใจปานกลางและควรพัฒนา (2.34–3.66) ได้แก่ ${lst(improve)}`:'',
-    good.length?`ด้านที่อยู่ในระดับพึงพอใจ (3.67 ขึ้นไป) และเป็นจุดแข็งขององค์กร ได้แก่ ${lst(good)}`:'ยังไม่มีด้านที่อยู่ในระดับพึงพอใจ'].filter(Boolean),
+    urgent.length?`มี ${urgent.length} ด้านที่อยู่ในระดับไม่พึงพอใจหรือไม่พึงพอใจมาก (ไม่เกิน 2.60) ซึ่งควรพัฒนาเร่งด่วน ได้แก่ ${lst(urgent)}`:`ไม่มีด้านใดอยู่ในระดับไม่พึงพอใจหรือไม่พึงพอใจมาก`,
+    improve.length?`ด้านที่พึงพอใจปานกลางและควรพัฒนา (2.61–3.40) ได้แก่ ${lst(improve)}`:'',
+    good.length?`ด้านที่อยู่ในระดับพึงพอใจหรือพึงพอใจมาก (3.41 ขึ้นไป) และเป็นจุดแข็งขององค์กร ได้แก่ ${lst(good)}`:'ยังไม่มีด้านที่อยู่ในระดับพึงพอใจ'].filter(Boolean),
    table:{head:['อันดับที่ควรพัฒนา','ด้าน','ค่าเฉลี่ย','SD','แปลผล'],rows:order.map((x,k)=>[k+1,nm(x),f1(x.rm),f1(x.rsd),satLevel(x.rm).t])}});
   if(nSp)B[1].p.push(`ก่อนวิเคราะห์ได้ตรวจสอบคุณภาพข้อมูล พบผลการตอบที่เสีย ${nSp} รายการ ซึ่งตอบตัวเลขเดียวกันทุกข้อ (straight-lining) แม้ข้อความเชิงบวกและเชิงลบจะมีความหมายตรงข้ามกัน จึงตัดออกจากการวิเคราะห์`);
   if(grpLines.length)B.push({h:'3. ความแตกต่างระหว่างกลุ่ม',p:grpLines.concat(['หมายเหตุ เปรียบเทียบเฉพาะกลุ่มที่มีผู้ตอบอย่างน้อย 3 คน ผลนี้เป็นค่าเฉลี่ยเชิงพรรณนา ยังไม่ได้ทดสอบนัยสำคัญทางสถิติ'])});
-  const recs=order.filter(x=>x.rm<3.67).slice(0,4);const sec=grpLines.length?4:3;
+  const recs=order.filter(x=>satLevel(x.rm).g!=='ok').slice(0,4);const sec=grpLines.length?4:3;
   B.push({h:`${sec}. แนวทางการแก้ไขตามหลักจิตวิทยาอุตสาหกรรมและองค์การ`,p:[recs.length?'ข้อเสนอต่อไปนี้เรียงจากด้านที่พึงพอใจน้อยที่สุด แต่ละด้านอ้างอิงทฤษฎีที่อธิบายสาเหตุ และเสนอมาตรการที่นำไปปฏิบัติได้':'ทุกด้านอยู่ในระดับพึงพอใจ องค์กรควรรักษามาตรฐานเดิม และติดตามผลเป็นระยะ'],
    subs:recs.map((x,k)=>{const T=IOP[x.d],items=DIMS[x.d].items.map((it,i)=>A.items.find(q=>q.d===x.d&&q.i===i)).sort((a,b)=>a.scored-b.scored);const w=items[0];
      return{h:`${sec}.${k+1} ${nm(x)} (ค่าเฉลี่ย ${f1(x.rm)} · ${satLevel(x.rm).t})`,p:[`กรอบแนวคิด: ${T.theory} ${T.why}`,`ข้อที่ได้คะแนนต่ำสุดในด้านนี้คือ “${w.text}” (คะแนนเฉลี่ย ${f1(w.scored)} จาก 5${w.rev?' หลังกลับคะแนน':''}) จึงควรเริ่มแก้ที่ประเด็นนี้`],ul:T.acts};})});
@@ -1254,7 +1283,7 @@ function buildArticle(R){const A=agg(R),n=A.n,sat=satLevel(A.sat),order=[...A.di
   if(false)B.push({h:'',p:[`ผู้ตอบเสนอไอเดียทั้งหมด ${ideas.length} ไอเดีย ตัวอย่างไอเดียที่ได้ดาวสูงในด้านที่ควรพัฒนา:`],ul:ideaBy.flatMap(o=>o.list.map(i=>`${nm(o.x)}: ${i.text}`))});
   const last=B.length;
   B.push({h:`${last}. ข้อจำกัด`,p:[`ผลนี้มาจากผู้ตอบ ${n} คน${n<30?' ซึ่งยังน้อย ควรตีความอย่างระมัดระวัง':''} เป็นการรายงานด้วยตนเอง (self-report) และเป็นค่าเฉลี่ยเชิงพรรณนา`]});
-  B.push({h:`${last+1}. สรุป`,p:[`ภาพรวมพนักงาน${sat.k==='ok'?'พึงพอใจต่อองค์กร':sat.k==='warn'?'พึงพอใจในระดับปานกลาง':'ยังไม่พึงพอใจต่อองค์กร'} โดยด้านที่ควรพัฒนาก่อนคือ ${order.slice(0,3).map(nm).join(' ')} องค์กรควรเริ่มจากมาตรการในด้านอันดับแรก กำหนดผู้รับผิดชอบและตัวชี้วัด แล้ววัดซ้ำด้วยเกมนี้ภายใน 6 เดือน เพื่อดูว่าความพึงพอใจเพิ่มขึ้นหรือไม่`]});
+  B.push({h:`${last+1}. สรุป`,p:[`ภาพรวมพนักงาน${sat.k==='ok2'?'พึงพอใจต่อองค์กรในระดับมาก':sat.k==='ok'?'พึงพอใจต่อองค์กร':sat.k==='warn'?'พึงพอใจในระดับปานกลาง':sat.k==='low'?'ยังไม่พึงพอใจต่อองค์กร':'ยังไม่พึงพอใจต่อองค์กรอย่างมาก'} โดยด้านที่ควรพัฒนาก่อนคือ ${order.slice(0,3).map(nm).join(' ')} องค์กรควรเริ่มจากมาตรการในด้านอันดับแรก กำหนดผู้รับผิดชอบและตัวชี้วัด แล้ววัดซ้ำด้วยเกมนี้ภายใน 6 เดือน เพื่อดูว่าความพึงพอใจเพิ่มขึ้นหรือไม่`]});
   return{title:`สรุปผลความพึงพอใจในงาน 15 ด้าน: ${filterLabel()}`,date:new Date().toLocaleDateString('th-TH',{dateStyle:'long'}),n,blocks:B};}
 function artHTML(a){const t=b=>b.table?`<div class="tbl-wrap"><table class="dtable"><thead><tr>${b.table.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map(r=>`<tr>${r.map((c,i)=>`<td${i>1&&i<5?' class="n"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
   const blk=(b,lv)=>`<section><${lv}>${esc(b.h)}</${lv}>${(b.p||[]).map(x=>`<p>${esc(x)}</p>`).join('')}${t(b)}${b.ul?`<ul>${b.ul.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${(b.subs||[]).map(s=>blk(s,'h4')).join('')}</section>`;
@@ -1266,7 +1295,7 @@ function articleTab(){const {all,R}=filteredRows(),f=STATS.f;
   const bar=`${STATS.sample?'<div class="sample-banner">กำลังใช้ข้อมูลจำลอง 36 คน บทความนี้ไม่ใช่ผลจริง</div>':''}<div class="admin-bar">${filterBar(all)}
     <span style="flex:1"></span><button class="btn sm" data-action="artCopy" ${R.length?'':'disabled'}>คัดลอกบทความ</button><button class="btn sm" data-action="artDl" ${R.length?'':'disabled'}>ดาวน์โหลด (.txt)</button><button class="btn sm ghost" data-action="toggleSample">${STATS.sample?'กลับไปใช้ข้อมูลจริง':'ลองกับข้อมูลจำลอง'}</button></div>
    <p class="muted" style="font-size:13px;margin-top:8px">บทความสร้างอัตโนมัติจากข้อมูลตามตัวกรอง และอัปเดตเมื่อมีผู้ตอบเพิ่ม ใช้เป็นร่างแรกแล้วตรวจทานก่อนเผยแพร่</p>`;
-  if(!R.length){ART=null;return `${bar}<div class="panel empty" style="margin-top:16px">${all.length?'ไม่มีผู้ตอบที่ตรงกับตัวกรองนี้':(DB||STATS.sample?'ยังไม่มีผู้เล่นส่งผล ลองกด "ลองกับข้อมูลจำลอง" เพื่อดูตัวอย่างบทความ':'ยังไม่ได้เชื่อมต่อระบบเก็บผล')}</div>`;}
+  if(!R.length){ART=null;return `${bar}<div class="panel empty" style="margin-top:16px">${all.length?esc(emptyMsg()):(DB||STATS.sample?'ยังไม่มีผู้เล่นส่งผล ลองกด "ลองกับข้อมูลจำลอง" เพื่อดูตัวอย่างบทความ':'ยังไม่ได้เชื่อมต่อระบบเก็บผล')}</div>`;}
   ART=buildArticle(R);return `${bar}<div class="panel" style="margin-top:16px">${artHTML(ART)}</div>`;}
 function artCopy(){if(!ART)return;const txt=artText(ART);const fb=()=>{STATS.csv=txt;render();const b=document.getElementById('csvBox');if(b){b.focus();b.select();}toast('เลือกข้อความแล้ว กดคัดลอกได้เลย');};
   try{navigator.clipboard.writeText(txt).then(()=>toast('คัดลอกบทความแล้ว'),fb);}catch(e){fb();}}
@@ -1276,7 +1305,7 @@ let SEL=new Set(),DEL={busy:false,done:0,total:0};
 function fmtTime(t){try{return new Date(t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});}catch(e){return t||'-';}}
 function manageRows(){const f=STATS.mf||{org:'',from:'',to:''};
   return STATS.rows.slice().sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))).filter(r=>
-    orgMatch(r,f.org)&&(!f.from||String(r.at||'')>=f.from)&&(!f.to||String(r.at||'').slice(0,10)<=f.to));}
+    orgMatch(r,f.org)&&unitMatch(r,f.div,f.unit)&&(!f.from||String(r.at||'')>=f.from)&&(!f.to||String(r.at||'').slice(0,10)<=f.to));}
 function manageTab(){return connectPanel()+(DB?importPanel():'')+manageTabInner();}
 function manageTabInner(){if(!DB)return `<div class="panel empty">ยังไม่ได้เชื่อมต่อระบบเก็บผล ใส่ URL ของ Google Apps Script ใน SITE_CONFIG ของไฟล์ index.html</div>`;
   if(STATS.err)return `<div class="panel empty">โหลดข้อมูลไม่ได้ ตรวจว่ารหัสผู้ดูแลตรงกับใน Apps Script และ URL ถูกต้อง แล้วเปิดหน้านี้ใหม่</div>`;
@@ -1285,7 +1314,7 @@ function manageTabInner(){if(!DB)return `<div class="panel empty">ยังไ�
   [...SEL].forEach(id=>{if(!ids.has(id))SEL.delete(id)});
   const nSel=SEL.size,allOn=rows.length&&rows.every(r=>SEL.has(r.id));
   return `<div class="panel stack"><div><h3 style="font-size:18px">จัดการชุดข้อมูล</h3><p class="muted" style="font-size:13.5px;margin-top:4px">เลือกผลที่ต้องการลบ เช่น ผลทดสอบหรือผลที่ตอบด้วยคำถามชุดเก่า การลบเป็นการลบถาวรและกู้คืนไม่ได้ ควรดาวน์โหลดสำรองไว้ก่อน</p></div>
-   <div class="admin-bar"><label for="mOrg">บริษัท<select id="mOrg" class="field"><option value="">ทุกบริษัท</option>${ORGS.map(o=>`<option value="${o}"${f.org===o?' selected':''}>${o}</option>`).join('')}<option value="${OTHER}"${f.org===OTHER?' selected':''}>บริษัทอื่น ๆ</option><option value="none"${f.org==='none'?' selected':''}>ไม่ระบุบริษัท (ผลรุ่นเก่า)</option></select></label>
+   <div class="admin-bar">${unitSelects(STATS.rows,f.div,f.unit,'mDiv','mUnit')}<label for="mOrg">บริษัท<select id="mOrg" class="field"><option value="">ทุกบริษัท</option>${ORGS.map(o=>`<option value="${o}"${f.org===o?' selected':''}>${o}</option>`).join('')}<option value="${OTHER}"${f.org===OTHER?' selected':''}>บริษัทอื่น ๆ</option><option value="none"${f.org==='none'?' selected':''}>ไม่ระบุบริษัท (ผลรุ่นเก่า)</option></select></label>
     <label for="mFrom">ส่งตั้งแต่วันที่<input id="mFrom" type="date" class="field" value="${f.from}"></label><label for="mTo">ถึงวันที่<input id="mTo" type="date" class="field" value="${f.to}"></label>
     <span style="flex:1"></span><button class="btn sm" data-action="dl" data-k="json" ${STATS.rows.length?'':'disabled'}>สำรองข้อมูล (JSON)</button></div>
    <div class="row" style="justify-content:space-between"><span class="muted tnum">แสดง ${rows.length} จาก ${STATS.rows.length} รายการ · เลือกแล้ว <b style="color:var(--fg)">${nSel}</b></span>
@@ -1327,6 +1356,7 @@ async function doDelete(){const c=document.getElementById('delConfirm');if(!c||c
 document.addEventListener('change',e=>{const t=e.target;
   if(t.classList&&t.classList.contains('rowSel')){t.checked?SEL.add(t.dataset.id):SEL.delete(t.dataset.id);render();}
   else if(t.id==='selAll'){const rows=manageRows();rows.forEach(r=>t.checked?SEL.add(r.id):SEL.delete(r.id));render();}
+  else if(t.id==='mDiv'||t.id==='mUnit'){STATS.mf=STATS.mf||{org:'',from:'',to:''};if(t.id==='mDiv'){STATS.mf.div=t.value;if(STATS.mf.unit&&STATS.mf.unit!==NOUNIT&&t.value&&STATS.mf.unit.slice(0,3)!==t.value)STATS.mf.unit='';}else STATS.mf.unit=t.value;render();}
   else if(t.id==='mOrg'||t.id==='mFrom'||t.id==='mTo'){STATS.mf=STATS.mf||{org:'',from:'',to:''};STATS.mf[{mOrg:'org',mFrom:'from',mTo:'to'}[t.id]]=t.value;render();}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='delConfirm'){e.preventDefault();doDelete();}});
 
@@ -1412,7 +1442,8 @@ document.addEventListener('input',e=>{
   if(e.target.id==='codename')S.profile.codename=e.target.value;
   if(e.target.id==='extra')S.extra=e.target.value;
   if(e.target.id==='orgName'){S.profile.orgName=e.target.value;save();}});
-document.addEventListener('change',e=>{const m={fAge:'age',fOrg:'org',fStatus:'status',fMode:'mode',fGen:'generation',fGender:'gender',fPos:'position',fBoss:'bossLevel',fTenure:'tenure'}[e.target.id];if(m){STATS.f[m]=e.target.value;STATS.csv='';render();}});
+document.addEventListener('change',e=>{if(e.target.id==='fDiv'){STATS.f.div=e.target.value;if(STATS.f.unit&&STATS.f.unit!==NOUNIT&&e.target.value&&STATS.f.unit.slice(0,3)!==e.target.value)STATS.f.unit='';STATS.csv='';render();return;}
+  const m={fUnit:'unit',fAge:'age',fOrg:'org',fStatus:'status',fMode:'mode',fGen:'generation',fGender:'gender',fPos:'position',fBoss:'bossLevel',fTenure:'tenure'}[e.target.id];if(m){STATS.f[m]=e.target.value;STATS.csv='';render();}});
 function keepName(){const on=document.getElementById('orgName');if(on)S.profile.orgName=on.value;const n=document.getElementById('codename');if(n)S.profile.codename=n.value;}
 
 function saveIdeaDrafts(){topDims().forEach(d=>{const ta=document.getElementById('idea'+d);if(ta&&S.ideas[d])S.ideas[d].text=ta.value.trim()||S.ideas[d].text;});const ex=document.getElementById('extra');if(ex)S.extra=ex.value;}
