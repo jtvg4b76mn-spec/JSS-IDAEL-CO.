@@ -401,6 +401,7 @@ select.field{padding:8px 10px;min-width:150px}
 .spoiled-box{margin-bottom:14px;border-color:rgba(240,108,108,.45)}.spoiled-box summary{cursor:pointer;line-height:1.5}
 .unit-out{font-size:13.5px;color:var(--muted)}.unit-out.ok{color:var(--ok);font-weight:600}.unit-out.bad{color:var(--bad);font-weight:600}
 .pbar{display:inline-block;width:120px;height:8px;border-radius:99px;background:rgba(127,149,179,.25);overflow:hidden;vertical-align:middle}.pbar i{display:block;height:100%;border-radius:99px}.prow{display:inline-flex;gap:10px;align-items:center}
+.usearch{flex:1 1 100%;max-width:560px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.usearch label{display:flex;flex-direction:column;gap:4px}.usearch .unit-sug{margin-top:0}.usearch select.field{max-width:none!important}
 .unit-sug{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-width:560px}.unit-sug[hidden]{display:none}.sug-item{display:flex;gap:12px;align-items:baseline;text-align:left;background:var(--panel-2,rgba(19,41,74,.9));border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);font:inherit;font-size:14px;cursor:pointer}.sug-item:hover,.sug-item:focus-visible{border-color:var(--cyan)}.sug-item .tnum{color:var(--cyan);font-weight:600;white-space:nowrap}.sug-note{font-size:12.5px;color:var(--muted)}
 .modal-box.wide{max-width:860px}.rv-h{font-size:16px;margin:18px 0 8px}.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 16px}.rv-grid div{display:flex;flex-direction:column;font-size:14px;line-height:1.4}.rv-grid .muted{font-size:12px}
 .rv-table td{font-size:13.5px;vertical-align:top}.rv-dim td{background:rgba(63,217,242,.07)}.rv-item{padding-left:18px!important;color:var(--fg)}.rv-idea{font-size:14px;line-height:1.55;background:rgba(127,149,179,.08);border-radius:10px;padding:10px 12px;margin-bottom:8px}
@@ -720,7 +721,20 @@ function unitSelects(rows,div,unit,idDiv,idUnit){const cnt={},dv={};let none=0;
   const done=all.filter(c=>cnt[c]).map(c=>[c,lab(c)]),todo=all.filter(c=>!cnt[c]).map(c=>[c,lab(c)]);
   const v=unit||'';
   const ub=opts([['','ทุกหน่วยงาน']],v)+(done.length?`<optgroup label="ตอบแล้ว (${done.length} หน่วยงาน)">${opts(done,v)}</optgroup>`:'')+(todo.length?`<optgroup label="ยังไม่มีผู้ตอบ (${todo.length} หน่วยงาน)">${opts(todo,v)}</optgroup>`:'')+(none?opts([[NOUNIT,`ไม่ได้กรอกรหัส (${none} คน)`]],v):'');
-  return sel(idDiv,'ฝ่าย',opts([['','ทุกฝ่าย'],...divs],div||''))+sel(idUnit,'หน่วยงาน',ub);}
+  const fk=idDiv==='mDiv'?'mf':'f';
+  const box=(id,kind,label,ph,selHtml)=>`<div class="usearch"><label for="${id}Q">ค้นหา${label}<input id="${id}Q" class="field" type="search" autocomplete="off" data-usearch="${fk}" data-kind="${kind}" placeholder="${ph}"></label><div class="unit-sug" id="${id}QSug" hidden></div>${selHtml}</div>`;
+  return box(idDiv,'div','ฝ่าย','พิมพ์ชื่อฝ่ายหรือรหัส 3 หลัก',sel(idDiv,'ฝ่าย',opts([['','ทุกฝ่าย'],...divs],div||'')))+box(idUnit,'unit','หน่วยงาน',div?'พิมพ์ชื่อหน่วยงานในฝ่ายที่เลือก':'พิมพ์ชื่อหน่วยงานหรือรหัส',sel(idUnit,'หน่วยงาน',ub));}
+function adminUnitSearch(q,kind,div){const ks=String(q).toLowerCase().replace(/-/g,'').split(/\s+/).filter(Boolean);if(!ks.length)return[];
+  const cnt={},dv={};(STATS.rows||[]).forEach(r=>{const c=unitDigits(r.unitCode);if(c.length!==10)return;cnt[c]=(cnt[c]||0)+1;dv[c.slice(0,3)]=(dv[c.slice(0,3)]||0)+1;});
+  const hit=h=>ks.every(k=>h.includes(k));const out=[];
+  if(kind!=='unit')Object.keys(UNIT_DIVS).sort().forEach(k=>{const n=UNIT_DIVS[k];if(hit((k+' '+n).toLowerCase()))out.push({kind:'div',v:k,code:k,name:n,info:`ตอบ ${dv[k]||0} คน`,s:n.toLowerCase().startsWith(ks[0])?0:1});});
+  if(kind!=='div')(UNITS||[]).forEach(u=>{if(div&&u.c.slice(0,3)!==div)return;const d=UNIT_DIVS[u.c.slice(0,3)]||'',n=String(u.n||'');if(hit((u.c+' '+n+' '+d).toLowerCase()))out.push({kind:'unit',v:u.c,code:fmtUnit(u.c),name:n,info:`ตอบ ${cnt[u.c]||0}${u.h?'/'+u.h:''} คน`,s:2+(n.toLowerCase().startsWith(ks[0])?0:1)+(ks.every(k=>(u.c+' '+n).toLowerCase().includes(k))?0:1)});});
+  return out.sort((a,b)=>a.s-b.s||a.v.localeCompare(b.v));}
+function paintAdminSug(inp){const box=document.getElementById(inp.id+'Sug');if(!box)return;const v=inp.value.trim();if(!v){box.hidden=true;box.innerHTML='';return;}
+  const fk=inp.dataset.usearch,kind=inp.dataset.kind,F=fk==='mf'?(STATS.mf||{}):STATS.f,L=adminUnitSearch(v,kind,kind==='unit'?F.div:'');
+  box.innerHTML=L.length?L.slice(0,12).map(x=>`<button type="button" class="sug-item" data-action="uPick" data-fk="${fk}" data-kind="${x.kind}" data-v="${esc(x.v)}"><span class="tnum">${esc(x.code)}</span><span>${esc(x.name)} <span class="sug-note">(${esc(x.info)})</span></span></button>`).join('')+(L.length>12?`<p class="sug-note">พบ ${L.length} รายการ แสดง 12 รายการแรก พิมพ์ต่อเพื่อกรองให้แคบลง</p>`:'')
+    :`<p class="sug-note">ไม่พบ${kind==='div'?'ฝ่าย':'หน่วยงาน'}ที่มีคำว่า “${esc(v)}”${kind==='unit'&&F.div?' ในฝ่ายที่เลือก (เลือก “ทุกฝ่าย” เพื่อค้นหาทั้งหมด)':''}</p>`;box.hidden=false;}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.usearch)paintAdminSug(t);});
 function filterBar(all){const f=STATS.f,sel=(id,label,val,opts)=>`<label for="${id}">${label}<select id="${id}" class="field">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===val?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
   return unitSelects(all||[],f.div,f.unit,'fDiv','fUnit')+sel('fGen','เจเนอเรชัน',f.generation,[['','ทุกเจเนอเรชัน'],...GENS.map(a=>[a,a])])+sel('fGender','เพศ',f.gender,[['','ทุกเพศ'],...GENDERS.map(a=>[a,a])])
    +sel('fPos','ตำแหน่ง',f.position||'',[['','ทุกตำแหน่ง'],...POSITIONS.map(a=>[a,a])])+sel('fBoss','ระดับหัวหน้า',f.bossLevel||'',[['','ทุกระดับ'],...BOSS.map(a=>[a,a])])+sel('fTenure','อายุงาน',f.tenure,[['','ทุกอายุงาน'],...TENURE.map(a=>[a,a])]);}
@@ -1425,6 +1439,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-action]')
   case'unitSave':saveUnits();break;
   case'viewResp':if(el.dataset.id)viewResp(el.dataset.id);break;
   case'pickUnit':pickUnit(el.dataset.c,el.dataset.n);break;
+  case'uPick':{const fk=el.dataset.fk,v=el.dataset.v;const F=fk==='mf'?(STATS.mf=STATS.mf||{org:'',from:'',to:''}):STATS.f;if(el.dataset.kind==='div'){F.div=v;F.unit='';}else{F.div=v.slice(0,3);F.unit=v;}if(fk==='f')STATS.csv='';render();break;}
   case'unitCancel':STATS.unitDraft=null;STATS.unitErr='';render();break;
   case'dl':dl(el.dataset.k);break;
   case'go':{const to=el.dataset.to;if(to==='stats'){if(!ADMIN_OK){adminLogin();break;}ensureSub();}if(to==='ch3'&&allReal()){withXP(()=>{S.sawGap=true;S.screen='ch3'});}else{saveIdeaDrafts();S.screen=to;render();}window.scrollTo({top:0,behavior:'smooth'});break;}
