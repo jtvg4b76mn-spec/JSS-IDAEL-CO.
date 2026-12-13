@@ -401,6 +401,7 @@ select.field{padding:8px 10px;min-width:150px}
 .spoiled-box{margin-bottom:14px;border-color:rgba(240,108,108,.45)}.spoiled-box summary{cursor:pointer;line-height:1.5}
 .unit-out{font-size:13.5px;color:var(--muted)}.unit-out.ok{color:var(--ok);font-weight:600}.unit-out.bad{color:var(--bad);font-weight:600}
 .pbar{display:inline-block;width:120px;height:8px;border-radius:99px;background:rgba(127,149,179,.25);overflow:hidden;vertical-align:middle}.pbar i{display:block;height:100%;border-radius:99px}.prow{display:inline-flex;gap:10px;align-items:center}
+.uedit{border:1px solid rgba(63,217,242,.45);background:rgba(63,217,242,.05);border-radius:12px;padding:14px;margin-top:16px}.uedit .tag{cursor:pointer;background:transparent;font:inherit;font-size:12.5px}.uedit .tag:hover{border-color:var(--cyan);color:var(--cyan)}.tag-new{font-size:11px;color:var(--ok);border:1px solid rgba(27,198,144,.5);border-radius:6px;padding:0 6px;margin-left:4px}.new-row td{background:rgba(27,198,144,.06)}
 .usearch{flex:1 1 100%;max-width:560px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.usearch label{display:flex;flex-direction:column;gap:4px}.usearch .unit-sug{margin-top:0}.usearch select.field{max-width:none!important}
 .unit-sug{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-width:560px}.unit-sug[hidden]{display:none}.sug-item{display:flex;gap:12px;align-items:baseline;text-align:left;background:var(--panel-2,rgba(19,41,74,.9));border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);font:inherit;font-size:14px;cursor:pointer}.sug-item:hover,.sug-item:focus-visible{border-color:var(--cyan)}.sug-item .tnum{color:var(--cyan);font-weight:600;white-space:nowrap}.sug-note{font-size:12.5px;color:var(--muted)}
 .modal-box.wide{max-width:860px}.rv-h{font-size:16px;margin:18px 0 8px}.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 16px}.rv-grid div{display:flex;flex-direction:column;font-size:14px;line-height:1.4}.rv-grid .muted{font-size:12px}
@@ -556,11 +557,16 @@ function suggestUnits(prefix,byName){clearTimeout(SUG_T);const loc=UNITS&&UNITS.
       +(r.total>L.length?`<p class="sug-note">พบ ${r.total} หน่วยงาน แสดง ${L.length} รายการแรก พิมพ์ต่อเพื่อกรองให้แคบลง</p>`:'');el.hidden=false;},loc?(byName?120:0):220);}
 function pickUnit(c,n){const p=S.profile;UNIT_Q++;UNIT_TXT='';p.unitCode=unitDigits(c);p.unitName=String(n||'').slice(0,120);p.unitOk=true;
   const i=document.getElementById('pf_unit');if(i)i.value=fmtUnitTyping(p.unitCode);clearSug();paintUnit();save();
-  const g=document.getElementById('pfg_unitCode');if(g)g.classList.remove('need');}
+  const g=document.getElementById('pfg_unitCode');if(g)g.classList.remove('need');verifyUnitRemote(p.unitCode);}
+/* the embedded list may be older than the list saved from the admin page: confirm with the server when it is reachable */
+async function verifyUnitRemote(c){if(!UNIT_API||!UNIT_API.lookup||String(c).length!==10)return;const q=UNIT_Q;let r;try{r=await UNIT_API.lookup(c);}catch(e){return;}
+  const p=S.profile;if(q!==UNIT_Q||unitDigits(p.unitCode)!==c||!r||!r.loaded)return;
+  if(r.found){if(!p.unitOk||!p.unitName){p.unitOk=true;p.unitName=String(r.name||p.unitName||'').slice(0,120);}const g=document.getElementById('pfg_unitCode');if(g)g.classList.remove('need');clearSug();}
+  else p.unitOk=false;paintUnit();save();}
 async function checkUnit(){const p=S.profile,c=unitDigits(p.unitCode);p.unitName='';p.unitOk=null;
   if(c.length<10){paintUnit();save();suggestUnits(c);return;}
   if(UNITS&&UNITS.length){const u=UNITS.find(x=>x.c===c);UNIT_Q++;if(u){p.unitOk=true;p.unitName=String(u.n||'').slice(0,120);clearSug();}else{p.unitOk=false;suggestUnits(c.slice(0,5));}
-    paintUnit();save();const g=document.getElementById('pfg_unitCode');if(g&&p.unitOk)g.classList.remove('need');return;}
+    paintUnit();save();const g=document.getElementById('pfg_unitCode');if(g&&p.unitOk)g.classList.remove('need');verifyUnitRemote(c);return;}
   if(!UNIT_API){p.unitOk=true;paintUnit();save();return;}
   const q=++UNIT_Q,o=document.getElementById('unitOut');if(o){o.textContent='กำลังตรวจรหัส…';o.className='unit-out';}
   try{const r=await UNIT_API.lookup(c);if(q!==UNIT_Q)return;
@@ -571,7 +577,7 @@ async function checkUnit(){const p=S.profile,c=unitDigits(p.unitCode);p.unitName
 
 /* admin: progress by unit */
 function sampleUnits(){return[['7011003300','หน่วยงานตัวอย่าง ก','ฝ่ายปฏิบัติการตัวอย่าง 1',20],['7011003400','หน่วยงานตัวอย่าง ข','ฝ่ายปฏิบัติการตัวอย่าง 1',15],['4011003700','หน่วยงานตัวอย่าง ค','ฝ่ายปฏิบัติการตัวอย่าง 2',30],['4011005100','หน่วยงานตัวอย่าง ง','ฝ่ายปฏิบัติการตัวอย่าง 2',12]].map(u=>({c:u[0],n:u[1],d:u[2],h:u[3]}));}
-function progressData(){const units=STATS.sample?sampleUnits():(UNITS||[]),rows=(STATS.sample?sampleRows():STATS.rows).filter(validRow);
+function progressData(){const units=STATS.sample?sampleUnits():(STATS.uEdit&&STATS.unitDraft?STATS.unitDraft:(UNITS||[])),rows=(STATS.sample?sampleRows():STATS.rows).filter(validRow);
   const by={};rows.forEach(r=>{const c=unitDigits(r.unitCode);if(c.length===10)by[c]=(by[c]||0)+1;});
   const known=new Set(units.map(u=>u.c)),U=units.map(u=>Object.assign({},u,{r:by[u.c]||0})),divs={};
   U.forEach(u=>{const k=u.c.slice(0,3),D=divs[k]||(divs[k]={k,n:u.d||('ฝ่าย '+k),h:0,r:0,u:0,done:0});D.h+=u.h;D.r+=u.r;D.u++;if(u.r)D.done++;});
@@ -582,7 +588,7 @@ function progressData(){const units=STATS.sample?sampleUnits():(UNITS||[]),rows=
 const pctOf=(r,h)=>h?r/h*100:0;
 const pct1=v=>v>0&&v<1?v.toFixed(2)+'%':(Math.round(v*10)/10).toFixed(1)+'%';
 function pbar(v){const k=v>=80?'ok':v>=40?'warn':'bad';return `<span class="pbar"><i class="bg-${k}" style="width:${Math.min(100,v)}%"></i></span>`;}
-function uploadPanel(){const D=STATS.unitDraft;
+function uploadPanel(){const D=STATS.uEdit?null:STATS.unitDraft;
   return `<div class="panel stack" style="margin-top:20px"><h3 style="font-size:17px">อัปเดตรายชื่อหน่วยงานและจำนวนพนักงาน</h3>
    <p class="muted" style="font-size:13.5px">เลือกไฟล์ Profile พนักงาน (.xlsx) หรือไฟล์รายชื่อหน่วยงาน (.xlsx หรือ .csv) ที่มีคอลัมน์ “รหัสหน่วยงาน” ระบบนับจำนวนพนักงานต่อรหัสในเครื่องนี้ แล้วบันทึกเฉพาะ รหัส ชื่อหน่วยงาน ฝ่าย และจำนวนคน ไม่บันทึกชื่อหรือข้อมูลส่วนบุคคลของพนักงาน</p>
    <div><input type="file" id="unitFile" accept=".xlsx,.xls,.csv" aria-label="เลือกไฟล์หน่วยงาน"></div>
@@ -590,6 +596,21 @@ function uploadPanel(){const D=STATS.unitDraft;
    ${D?`<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><span class="tnum">พบ <b>${D.length}</b> หน่วยงาน · พนักงาน <b>${D.reduce((s,u)=>s+u.h,0).toLocaleString('th-TH')}</b> คน</span>
      <span class="row"><button class="btn sm ghost" data-action="unitCancel">ยกเลิก</button><button class="btn sm primary" data-action="unitSave" ${STATS.unitBusy?'disabled':''}>${STATS.unitBusy?'กำลังบันทึก…':'บันทึกรายชื่อหน่วยงาน'}</button></span></div>`:''}
    ${UNIT_API?'':'<p class="muted" style="font-size:12.5px">เว็บนี้ยังไม่ได้เชื่อม Google Sheets ข้อมูลหน่วยงานจะเก็บไว้ในเครื่องนี้เท่านั้น</p>'}</div>`;}
+function unitChanges(){const D=STATS.unitDraft||[],old=UNITS||[],dc=new Set(D.map(u=>u.c)),oc=new Set(old.map(u=>u.c));
+  return{added:D.filter(u=>!oc.has(u.c)),removed:old.filter(u=>!dc.has(u.c))};}
+function unitEditPanel(){const A=STATS.ua||(STATS.ua={c:'',n:'',h:'',d:''}),C=unitChanges(),cd=unitDigits(A.c),dv=cd.length>=3?(UNIT_DIVS[cd.slice(0,3)]||''):'';
+  const cnt={};(STATS.rows||[]).filter(validRow).forEach(r=>{const c=unitDigits(r.unitCode);cnt[c]=(cnt[c]||0)+1;});
+  return `<div class="uedit stack"><h4 style="font-size:16px;margin:0">เพิ่มหน่วยงาน</h4>
+   <div class="admin-bar"><label for="uaCode">รหัสหน่วยงาน<input id="uaCode" class="field tnum" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="000-00-000-00" value="${esc(fmtUnitTyping(cd))}" style="max-width:180px"></label>
+    <label for="uaName" style="flex:1 1 220px">ชื่อหน่วยงาน<input id="uaName" class="field" maxlength="120" value="${esc(A.n)}"></label>
+    <label for="uaHead">จำนวนพนักงาน<input id="uaHead" class="field tnum" inputmode="numeric" maxlength="6" value="${esc(A.h)}" style="max-width:120px"></label>
+    <label for="uaDiv" style="flex:1 1 200px">ชื่อฝ่าย<input id="uaDiv" class="field" maxlength="80" value="${esc(A.d)}" placeholder="${esc(dv||'ระบบเติมให้จากรหัส 3 หลักแรก')}"></label>
+    <button class="btn sm primary" data-action="uAdd">เพิ่ม</button></div>
+   ${STATS.uaErr?`<p class="err">${esc(STATS.uaErr)}</p>`:''}
+   <div class="submit-bar" style="position:static"><span>${C.added.length||C.removed.length?`ยังไม่ได้บันทึก: เพิ่ม <b>${C.added.length}</b> · ลบ <b>${C.removed.length}</b> หน่วยงาน`:'กด “ลบ” ท้ายแถว หรือเพิ่มหน่วยงานด้านบน แล้วกดบันทึก'}</span>
+    <span class="row"><button class="btn sm ghost" data-action="uEditCancel">ยกเลิก</button><button class="btn sm primary" data-action="unitSave" ${STATS.unitBusy||!(C.added.length||C.removed.length)?'disabled':''}>${STATS.unitBusy?'กำลังบันทึก…':'บันทึกการเปลี่ยนแปลง'}</button></span></div>
+   ${STATS.unitErr?`<p class="err">${esc(STATS.unitErr)}</p>`:''}
+   ${C.removed.length?`<div class="stack" style="gap:6px"><p class="muted" style="font-size:13px">หน่วยงานที่จะลบ${C.removed.some(u=>cnt[u.c])?' · ผลการตอบของหน่วยงานที่ลบยังเก็บอยู่ครบ แต่จะนับเป็น “รหัสที่ไม่อยู่ในรายชื่อ”':''}</p><div class="row" style="gap:6px">${C.removed.map(u=>`<button class="tag" data-action="uRestore" data-c="${esc(u.c)}" title="กดเพื่อคืน">${esc(fmtUnit(u.c)+' '+u.n)}${cnt[u.c]?` (ตอบ ${cnt[u.c]})`:''} ↺ คืน</button>`).join('')}</div></div>`:''}</div>`;}
 function progressTab(){const P=progressData(),f=STATS.pf||(STATS.pf={div:'',sort:'pctAsc'});
   if(!STATS.sample&&!P.U.length)return `<div class="panel empty stack"><h3 style="font-size:19px">ยังไม่มีรายชื่อหน่วยงาน</h3><p class="muted">อัปโหลดไฟล์ Profile พนักงานด้านล่างครั้งเดียว ระบบจะคำนวณว่าแต่ละหน่วยงานตอบแล้วกี่เปอร์เซ็นต์ หรือกดดูตัวอย่างด้วยข้อมูลจำลอง</p><div><button class="btn cyan" data-action="toggleSample">ดูตัวอย่างด้วยข้อมูลจำลอง</button></div></div>${uploadPanel()}`;
   const tot=pctOf(P.R,P.H);let U=P.U.filter(u=>!f.div||u.c.slice(0,3)===f.div);
@@ -602,12 +623,12 @@ function progressTab(){const P=progressData(),f=STATS.pf||(STATS.pf={div:'',sort
    <div class="panel" style="margin-top:20px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px"><h3 style="font-size:18px">ความคืบหน้าตามฝ่าย</h3><button class="btn sm" data-action="dl" data-k="progress">ดาวน์โหลด CSV</button></div>
     <div class="tbl-wrap"><table class="dtable"><thead><tr><th>ฝ่าย</th><th class="n">หน่วยงาน</th><th class="n">พนักงาน</th><th class="n">ตอบแล้ว</th><th>ความคืบหน้า</th></tr></thead><tbody>
     ${P.divs.map(D=>{const v=pctOf(D.r,D.h);return `<tr><td style="min-width:220px"><span class="muted">${esc(D.k)}</span> ${esc(D.n)}</td><td class="n">${D.done}/${D.u}</td><td class="n">${D.h.toLocaleString('th-TH')}</td><td class="n">${D.r.toLocaleString('th-TH')}</td><td style="min-width:200px"><span class="prow">${pbar(v)}<b class="tnum">${pct1(v)}</b></span></td></tr>`}).join('')}</tbody></table></div></div>
-   <div class="panel" style="margin-top:20px"><div class="admin-bar" style="margin-bottom:10px"><h3 style="font-size:18px;flex:1">ความคืบหน้ารายหน่วยงาน</h3>
+   <div class="panel" style="margin-top:20px"><div class="admin-bar" style="margin-bottom:10px"><h3 style="font-size:18px;flex:1">ความคืบหน้ารายหน่วยงาน</h3>${STATS.sample?'':STATS.uEdit?'':'<button class="btn sm cyan" data-action="uEdit">เพิ่ม / ลบหน่วยงาน</button>'}
     <label for="pfDiv">ฝ่าย<select id="pfDiv" class="field"><option value="">ทุกฝ่าย</option>${P.divs.map(D=>`<option value="${esc(D.k)}"${f.div===D.k?' selected':''}>${esc(D.k+' '+D.n)}</option>`).join('')}</select></label>
     <label for="pfSort">เรียง<select id="pfSort" class="field">${[['pctAsc','ตอบน้อยไปมาก'],['pctDesc','ตอบมากไปน้อย'],['size','หน่วยงานใหญ่ก่อน'],['code','ตามรหัส']].map(o=>`<option value="${o[0]}"${f.sort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label></div>
-    <div class="tbl-wrap"><table class="dtable"><thead><tr><th>รหัส</th><th>หน่วยงาน</th><th class="n">พนักงาน</th><th class="n">ตอบแล้ว</th><th>ความคืบหน้า</th></tr></thead><tbody>
-    ${U.map(u=>{const v=pctOf(u.r,u.h);return `<tr><td class="tnum" style="white-space:nowrap">${esc(fmtUnit(u.c))}</td><td style="min-width:220px">${esc(u.n)}</td><td class="n">${u.h}</td><td class="n">${u.r}</td><td style="min-width:180px"><span class="prow">${pbar(v)}<b class="tnum">${pct1(v)}</b></span></td></tr>`}).join('')}</tbody></table></div>
-    <p class="muted" style="font-size:12.5px;margin-top:8px">นับผู้ตอบ 1 คนต่อ 1 เครื่องที่ส่งคำตอบครบ 30 ข้อ (รวมผลการตอบที่เสีย) เทียบกับจำนวนพนักงานในไฟล์ที่อัปโหลดล่าสุด</p></div>
+    <div class="tbl-wrap"><table class="dtable"><thead><tr><th>รหัส</th><th>หน่วยงาน</th><th class="n">พนักงาน</th><th class="n">ตอบแล้ว</th><th>ความคืบหน้า</th>${STATS.uEdit?'<th></th>':''}</tr></thead><tbody>
+    ${U.map(u=>{const v=pctOf(u.r,u.h),isNew=STATS.uEdit&&!(UNITS||[]).some(x=>x.c===u.c);return `<tr${isNew?' class="new-row"':''}><td class="tnum" style="white-space:nowrap">${esc(fmtUnit(u.c))}</td><td style="min-width:220px">${esc(u.n)}${isNew?' <span class="tag-new">ใหม่</span>':''}</td><td class="n">${u.h}</td><td class="n">${u.r}</td><td style="min-width:180px"><span class="prow">${pbar(v)}<b class="tnum">${pct1(v)}</b></span></td>${STATS.uEdit?`<td><button class="btn sm danger" data-action="uDel" data-c="${esc(u.c)}" aria-label="ลบ ${esc(u.n)}">ลบ</button></td>`:''}</tr>`}).join('')}</tbody></table></div>
+    <p class="muted" style="font-size:12.5px;margin-top:8px">นับผู้ตอบ 1 คนต่อ 1 เครื่องที่ส่งคำตอบครบ 30 ข้อ (รวมผลการตอบที่เสีย) เทียบกับจำนวนพนักงานในไฟล์ที่อัปโหลดล่าสุด</p>${STATS.uEdit?unitEditPanel():''}</div>
    ${STATS.sample?'':uploadPanel()}`;}
 function progressCsv(){const P=progressData(),q=v=>{const s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
   const L=[['unit_code','unit_name','division','headcount','responded','percent'].join(',')];
@@ -632,11 +653,16 @@ async function parseUnitFile(file){let tables;
       u.h+=hi>=0?(parseInt(String(row[hi]).replace(/\D/g,''),10)||0):1;}
     const U=Object.values(M);if(U.length)return U.sort((a,b)=>a.c.localeCompare(b.c));}}
   throw new Error('ไม่พบคอลัมน์ “รหัสหน่วยงาน” ในไฟล์นี้');}
-async function onUnitFile(file){STATS.unitErr='';STATS.unitDraft=null;render();
+async function onUnitFile(file){STATS.unitErr='';STATS.unitDraft=null;STATS.uEdit=false;render();
   try{STATS.unitDraft=await parseUnitFile(file);}catch(e){STATS.unitErr=e.message||'อ่านไฟล์ไม่ได้';}render();}
+function addUnitDraft(){const A=STATS.ua||{},c=unitDigits(A.c),n=String(A.n||'').trim(),h=String(A.h||'').trim();STATS.uaErr='';
+  if(c.length!==10)STATS.uaErr='รหัสหน่วยงานต้องมี 10 หลัก';else if(STATS.unitDraft.some(u=>u.c===c))STATS.uaErr='มีรหัส '+fmtUnit(c)+' อยู่ในรายชื่อแล้ว';else if(!n)STATS.uaErr='กรอกชื่อหน่วยงาน';else if(!/^\d+$/.test(h))STATS.uaErr='กรอกจำนวนพนักงานเป็นตัวเลข';
+  if(STATS.uaErr){render();return;}
+  const same=(UNITS||[]).find(u=>u.c.slice(0,3)===c.slice(0,3)&&u.d);const d=String(A.d||'').trim()||UNIT_DIVS[c.slice(0,3)]||(same?same.d:'');
+  STATS.unitDraft.push({c,n:n.slice(0,120),d:d.slice(0,80),h:parseInt(h,10)});STATS.unitDraft.sort((a,b)=>a.c.localeCompare(b.c));STATS.ua={c:'',n:'',h:'',d:''};render();toast('เพิ่ม '+fmtUnit(c)+' แล้ว กดบันทึกเพื่อยืนยัน');}
 async function saveUnits(){const D=STATS.unitDraft;if(!D)return;STATS.unitBusy=true;render();
   try{if(UNIT_API){await UNIT_API.save(D);}else{try{localStorage.setItem('ic-units-local',JSON.stringify(D));}catch(e){}}
-    UNITS=D;STATS.unitDraft=null;STATS.unitErr='';toast(`บันทึกรายชื่อหน่วยงาน ${D.length} หน่วยงานแล้ว`);}
+    UNITS=D;STATS.unitDraft=null;STATS.uEdit=false;STATS.unitErr='';toast(`บันทึกรายชื่อหน่วยงาน ${D.length} หน่วยงานแล้ว`);}
   catch(e){STATS.unitErr=e&&e.code==='unauthorized'?'รหัสผู้ดูแลไม่ตรงกับใน Apps Script':'บันทึกไม่สำเร็จ ตรวจว่า Apps Script เป็นเวอร์ชันล่าสุด แล้วลองใหม่';}
   STATS.unitBusy=false;render();}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='unitFile'&&t.files&&t.files[0])onUnitFile(t.files[0]);
@@ -734,7 +760,10 @@ function paintAdminSug(inp){const box=document.getElementById(inp.id+'Sug');if(!
   const fk=inp.dataset.usearch,kind=inp.dataset.kind,F=fk==='mf'?(STATS.mf||{}):STATS.f,L=adminUnitSearch(v,kind,kind==='unit'?F.div:'');
   box.innerHTML=L.length?L.slice(0,12).map(x=>`<button type="button" class="sug-item" data-action="uPick" data-fk="${fk}" data-kind="${x.kind}" data-v="${esc(x.v)}"><span class="tnum">${esc(x.code)}</span><span>${esc(x.name)} <span class="sug-note">(${esc(x.info)})</span></span></button>`).join('')+(L.length>12?`<p class="sug-note">พบ ${L.length} รายการ แสดง 12 รายการแรก พิมพ์ต่อเพื่อกรองให้แคบลง</p>`:'')
     :`<p class="sug-note">ไม่พบ${kind==='div'?'ฝ่าย':'หน่วยงาน'}ที่มีคำว่า “${esc(v)}”${kind==='unit'&&F.div?' ในฝ่ายที่เลือก (เลือก “ทุกฝ่าย” เพื่อค้นหาทั้งหมด)':''}</p>`;box.hidden=false;}
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.usearch)paintAdminSug(t);});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.usearch)paintAdminSug(t);
+  if(t&&/^ua(Code|Name|Head|Div)$/.test(t.id)){const A=STATS.ua||(STATS.ua={c:'',n:'',h:'',d:''});
+    if(t.id==='uaCode'){const d=unitDigits(t.value).slice(0,10);t.value=fmtUnitTyping(d);A.c=d;const dv=document.getElementById('uaDiv');if(dv)dv.placeholder=d.length>=3?(UNIT_DIVS[d.slice(0,3)]||'ฝ่ายใหม่ กรอกชื่อฝ่าย'):'ระบบเติมให้จากรหัส 3 หลักแรก';}
+    else if(t.id==='uaHead'){t.value=t.value.replace(/\D/g,'');A.h=t.value;}else A[t.id==='uaName'?'n':'d']=t.value;}});
 function filterBar(all){const f=STATS.f,sel=(id,label,val,opts)=>`<label for="${id}">${label}<select id="${id}" class="field">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===val?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
   return unitSelects(all||[],f.div,f.unit,'fDiv','fUnit')+sel('fGen','เจเนอเรชัน',f.generation,[['','ทุกเจเนอเรชัน'],...GENS.map(a=>[a,a])])+sel('fGender','เพศ',f.gender,[['','ทุกเพศ'],...GENDERS.map(a=>[a,a])])
    +sel('fPos','ตำแหน่ง',f.position||'',[['','ทุกตำแหน่ง'],...POSITIONS.map(a=>[a,a])])+sel('fBoss','ระดับหัวหน้า',f.bossLevel||'',[['','ทุกระดับ'],...BOSS.map(a=>[a,a])])+sel('fTenure','อายุงาน',f.tenure,[['','ทุกอายุงาน'],...TENURE.map(a=>[a,a])]);}
@@ -1437,6 +1466,11 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-action]')
   case'selNone':SEL.clear();render();break;
   case'tab':STATS.tab=el.dataset.t;STATS.csv='';render();break;
   case'unitSave':saveUnits();break;
+  case'uEdit':STATS.uEdit=true;STATS.unitDraft=(UNITS||[]).map(u=>Object.assign({},u));STATS.unitErr='';STATS.uaErr='';STATS.ua={c:'',n:'',h:'',d:''};render();{const x=document.querySelector('.uedit');if(x)x.scrollIntoView({behavior:'smooth',block:'start'});}break;
+  case'uEditCancel':STATS.uEdit=false;STATS.unitDraft=null;STATS.unitErr='';STATS.uaErr='';render();break;
+  case'uDel':if(STATS.unitDraft){STATS.unitDraft=STATS.unitDraft.filter(u=>u.c!==el.dataset.c);render();}break;
+  case'uRestore':{const u=(UNITS||[]).find(x=>x.c===el.dataset.c);if(u&&STATS.unitDraft&&!STATS.unitDraft.some(x=>x.c===u.c)){STATS.unitDraft.push(Object.assign({},u));STATS.unitDraft.sort((a,b)=>a.c.localeCompare(b.c));}render();break;}
+  case'uAdd':addUnitDraft();break;
   case'viewResp':if(el.dataset.id)viewResp(el.dataset.id);break;
   case'pickUnit':pickUnit(el.dataset.c,el.dataset.n);break;
   case'uPick':{const fk=el.dataset.fk,v=el.dataset.v;const F=fk==='mf'?(STATS.mf=STATS.mf||{org:'',from:'',to:''}):STATS.f;if(el.dataset.kind==='div'){F.div=v;F.unit='';}else{F.div=v.slice(0,3);F.unit=v;}if(fk==='f')STATS.csv='';render();break;}
